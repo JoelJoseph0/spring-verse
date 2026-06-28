@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: springverse-backend
+
+  datasource:
+    url: jdbc:postgresql://localhost:3456/springverse
+    username: keycloak
+    password: secret
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+    show-sql: true
+
+    properties:
+      hibernate:
+        format_sql: true
+
+  ai:
+    ollama:
+      base-url: http://172.20.200.191:9007
+
+      chat:
+        model: mistral:latest
+
+server:
+  port: 8088
+  address: 0.0.0.0
+
+logging:
+  level:
+    com.springverse: DEBUG

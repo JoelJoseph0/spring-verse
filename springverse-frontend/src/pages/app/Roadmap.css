@@ -1,0 +1,501 @@
+/* ============================================
+   ROADMAP PAGE
+   ============================================ */
+
+.roadmap-page-enhanced {
+  max-width: 1400px;
+  margin: 0 auto;
+  animation: fadeInUp 0.5s ease both;
+}
+
+.roadmap-loading,
+.roadmap-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  gap: 16px;
+}
+
+/* ============================================
+   HEADER
+   ============================================ */
+
+.roadmap-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 48px;
+  padding: 48px;
+  margin-bottom: 48px;
+  border-radius: 28px;
+  background: white;
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  flex: 1;
+}
+
+.level-badge-large {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.12), rgba(202, 138, 4, 0.08));
+  border: 2px solid rgba(234, 179, 8, 0.25);
+}
+
+.level-icon {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.level-info strong {
+  display: block;
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: var(--gray-900);
+  line-height: 1.2;
+}
+
+.level-info span {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--gray-600);
+  margin-top: 4px;
+}
+
+.header-text h1 {
+  margin-bottom: 8px;
+}
+
+/* Progress Circle */
+.roadmap-stats {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.progress-circle {
+  position: relative;
+  width: 120px;
+  height: 120px;
+}
+
+.progress-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.progress-text strong {
+  display: block;
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--primary-600);
+  line-height: 1;
+}
+
+.progress-text span {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--gray-500);
+  margin-top: 4px;
+}
+
+.stats-details {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stat-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-number {
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--gray-900);
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--gray-500);
+}
+
+/* ============================================
+   TRACKS
+   ============================================ */
+
+.roadmap-tracks {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.track-section {
+  animation: fadeInUp 0.6s ease both;
+}
+
+.track-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+  padding: 28px 32px;
+  border-radius: 20px;
+  background: white;
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+}
+
+.track-title {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.track-icon {
+  font-size: 3rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.track-title h2 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--gray-900);
+  margin: 0 0 6px 0;
+}
+
+.track-subtitle {
+  font-size: 0.95rem;
+  color: var(--gray-500);
+  font-weight: 600;
+  margin: 0;
+}
+
+.track-progress-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.track-progress-badge .progress-text {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--primary-600);
+  position: static;
+  transform: none;
+}
+
+.mini-progress-bar {
+  width: 100px;
+  height: 8px;
+  background: rgba(99, 102, 241, 0.15);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.mini-progress-fill {
+  height: 100%;
+  background: linear-gradient(135deg, var(--primary-600), var(--accent-purple));
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+/* ============================================
+   COURSE PATH
+   ============================================ */
+
+.course-path {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.course-node-wrapper {
+  position: relative;
+}
+
+.path-connector {
+  width: 4px;
+  height: 24px;
+  margin-left: 31px;
+  background: linear-gradient(180deg, var(--gray-200), var(--gray-300));
+  position: relative;
+}
+
+.path-connector.completed {
+  background: linear-gradient(180deg, var(--secondary-400), var(--secondary-500));
+}
+
+.course-node {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+  border-radius: 18px;
+  background: white;
+  border: 2px solid var(--gray-200);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+}
+
+.course-node:hover {
+  transform: translateX(8px);
+  box-shadow: 0 8px 32px rgba(99, 102, 241, 0.15);
+  border-color: rgba(99, 102, 241, 0.3);
+}
+
+.course-node.locked {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background: var(--gray-50);
+}
+
+.course-node.locked:hover {
+  transform: none;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+  border-color: var(--gray-200);
+}
+
+.course-node.completed {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(5, 150, 105, 0.04));
+  border-color: rgba(16, 185, 129, 0.25);
+}
+
+.course-node.in-progress {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(139, 92, 246, 0.04));
+  border-color: rgba(99, 102, 241, 0.25);
+}
+
+.course-node.available {
+  border-color: var(--primary-300);
+}
+
+/* Node Status Icon */
+.node-status {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  font-weight: 900;
+  flex-shrink: 0;
+  background: var(--gray-100);
+  color: var(--gray-400);
+  border: 2px solid var(--gray-200);
+}
+
+.course-node.completed .node-status {
+  background: linear-gradient(135deg, var(--secondary-500), var(--secondary-600));
+  color: white;
+  border-color: var(--secondary-400);
+}
+
+.course-node.in-progress .node-status {
+  background: linear-gradient(135deg, var(--primary-600), var(--accent-purple));
+  color: white;
+  border-color: var(--primary-500);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.course-node.available .node-status {
+  background: white;
+  color: var(--primary-600);
+  border-color: var(--primary-400);
+}
+
+.course-node.locked .node-status {
+  background: var(--gray-100);
+  color: var(--gray-400);
+  border-color: var(--gray-300);
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* Node Content */
+.node-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.node-content h3 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--gray-900);
+  margin: 0 0 10px 0;
+  line-height: 1.3;
+}
+
+.node-meta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.node-meta span {
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: rgba(99, 102, 241, 0.08);
+  color: var(--primary-700);
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: 1px solid rgba(99, 102, 241, 0.15);
+}
+
+/* Node Progress */
+.node-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.node-progress-bar {
+  flex: 1;
+  height: 8px;
+  background: rgba(99, 102, 241, 0.15);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.node-progress-fill {
+  height: 100%;
+  background: linear-gradient(135deg, var(--primary-600), var(--accent-purple));
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+.node-progress-text {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--primary-600);
+  min-width: 40px;
+  text-align: right;
+}
+
+/* Node Action */
+.node-action {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(99, 102, 241, 0.08);
+  color: var(--primary-600);
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.course-node:hover .node-action {
+  background: linear-gradient(135deg, var(--primary-600), var(--accent-purple));
+  color: white;
+}
+
+.course-node.locked .node-action {
+  display: none;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 1024px) {
+  .roadmap-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .roadmap-stats {
+    align-self: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .roadmap-header {
+    padding: 32px 24px;
+  }
+
+  .header-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .level-badge-large {
+    width: 100%;
+  }
+
+  .track-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 24px;
+  }
+
+  .track-progress-badge {
+    align-items: flex-start;
+  }
+
+  .course-node {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px;
+  }
+
+  .node-action {
+    align-self: flex-end;
+  }
+}
+
+@media (max-width: 480px) {
+  .roadmap-header {
+    padding: 24px 20px;
+  }
+
+  .level-badge-large {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .track-icon {
+    font-size: 2.5rem;
+  }
+
+  .track-title h2 {
+    font-size: 1.4rem;
+  }
+
+  .node-status {
+    width: 56px;
+    height: 56px;
+    font-size: 1.5rem;
+  }
+}

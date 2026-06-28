@@ -1,0 +1,6204 @@
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\App.jsx =====
+
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+import Home from "./pages/Home";
+import Courses from "./pages/Courses";
+import CourseDetails from "./pages/app/CourseDetails";
+import LearningWorkspace from "./pages/app/LearningWorkspace";
+import CreateCourse from "./pages/CreateCourse";
+import CodeEditor from "./codeEditor/CodeEditor";
+import MainLayout from "./layouts/MainLayout";
+
+function App() {
+  return (
+    <BrowserRouter>
+      <MainLayout>
+        <Routes>
+          <Route path="/" element={<Home />} />
+
+          <Route
+            path="/courses"
+            element={<Courses />}
+          />
+
+          <Route
+            path="/course/:id"
+            element={<CourseDetails />}
+          />
+
+          <Route
+            path="/learn/:courseId"
+            element={<LearningWorkspace />}
+          />
+
+          <Route
+            path="/create-course"
+            element={<CreateCourse />}
+          />
+
+          <Route path="/editor" element={<CodeEditor />} />
+        </Routes>
+      </MainLayout>
+    </BrowserRouter>
+  );
+}
+
+export default App;
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\App.scss =====
+
+/* GOOGLE FONT */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap");
+
+/* ROOT */
+
+:root {
+  --bg: #f8fafc;
+  --white: #ffffff;
+
+  --text: #0f172a;
+  --text-light: #64748b;
+
+  --primary: #2563eb;
+  --secondary: #7c3aed;
+
+  --border: #e2e8f0;
+
+  --shadow-sm:
+    0 4px 12px rgba(15, 23, 42, 0.05);
+
+  --shadow-md:
+    0 10px 30px rgba(15, 23, 42, 0.08);
+
+  --shadow-lg:
+    0 20px 50px rgba(15, 23, 42, 0.12);
+}
+
+/* GLOBAL */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Inter", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* LINKS */
+
+a {
+  text-decoration: none;
+}
+
+/* HERO */
+
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 120px 20px;
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      circle at top left,
+      rgba(37, 99, 235, 0.15),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at bottom right,
+      rgba(124, 58, 237, 0.15),
+      transparent 30%
+    ),
+    linear-gradient(
+      180deg,
+      #ffffff,
+      #f8fafc
+    );
+}
+
+.hero-content {
+  max-width: 900px;
+  text-align: center;
+  position: relative;
+  z-index: 5;
+}
+
+/* BADGE */
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 12px 22px;
+
+  border-radius: 999px;
+
+  background: rgba(37, 99, 235, 0.08);
+
+  border: 1px solid rgba(37, 99, 235, 0.15);
+
+  color: var(--primary);
+
+  font-weight: 600;
+
+  margin-bottom: 35px;
+}
+
+/* HERO TITLE */
+
+.hero h1 {
+  font-size: 5rem;
+
+  line-height: 1.05;
+
+  letter-spacing: -3px;
+
+  font-weight: 900;
+
+  margin-bottom: 30px;
+
+  background: linear-gradient(
+    135deg,
+    #0f172a,
+    #2563eb,
+    #7c3aed
+  );
+
+  -webkit-background-clip: text;
+
+  -webkit-text-fill-color: transparent;
+}
+
+/* HERO DESCRIPTION */
+
+.hero p {
+  font-size: 1.2rem;
+
+  line-height: 1.9;
+
+  color: var(--text-light);
+
+  max-width: 750px;
+
+  margin: 0 auto 50px;
+}
+
+/* HERO BUTTON GROUP */
+
+.hero-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+/* PRIMARY BUTTON */
+
+.primary-btn {
+  border: none;
+
+  padding: 16px 34px;
+
+  border-radius: 16px;
+
+  background: linear-gradient(
+    135deg,
+    var(--primary),
+    var(--secondary)
+  );
+
+  color: white;
+
+  font-size: 1rem;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: all 0.35s ease;
+
+  box-shadow:
+    0 10px 30px rgba(37, 99, 235, 0.25);
+}
+
+.primary-btn:hover {
+  transform: translateY(-5px);
+
+  box-shadow:
+    0 18px 40px rgba(37, 99, 235, 0.35);
+}
+
+/* SECONDARY BUTTON */
+
+.secondary-btn {
+  padding: 16px 34px;
+
+  border-radius: 16px;
+
+  border: 1px solid var(--border);
+
+  background: rgba(255, 255, 255, 0.8);
+
+  backdrop-filter: blur(10px);
+
+  color: var(--text);
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: 0.3s ease;
+}
+
+.secondary-btn:hover {
+  background: white;
+
+  transform: translateY(-5px);
+
+  box-shadow: var(--shadow-sm);
+}
+
+/* SECTION */
+
+.section {
+  padding: 120px 20px;
+}
+
+/* SECTION TITLE */
+
+.section-title {
+  text-align: center;
+
+  margin-bottom: 80px;
+}
+
+.section-title h2 {
+  font-size: 3rem;
+
+  margin-bottom: 20px;
+
+  font-weight: 800;
+}
+
+.section-title p {
+  color: var(--text-light);
+
+  max-width: 700px;
+
+  margin: auto;
+
+  line-height: 1.8;
+}
+
+/* FEATURES */
+
+.features-grid {
+  max-width: 1200px;
+
+  margin: auto;
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(auto-fit, minmax(320px, 1fr));
+
+  gap: 32px;
+}
+
+/* CARD */
+
+.feature-card {
+  position: relative;
+
+  padding: 45px;
+
+  border-radius: 30px;
+
+  background: rgba(255, 255, 255, 0.7);
+
+  backdrop-filter: blur(20px);
+
+  border: 1px solid rgba(255, 255, 255, 0.8);
+
+  box-shadow: var(--shadow-md);
+
+  transition: all 0.4s ease;
+
+  overflow: hidden;
+}
+
+.feature-card:hover {
+  transform: translateY(-12px);
+
+  box-shadow: var(--shadow-lg);
+}
+
+.feature-card::before {
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  background: linear-gradient(
+    135deg,
+    rgba(37, 99, 235, 0.04),
+    rgba(124, 58, 237, 0.04)
+  );
+
+  opacity: 0;
+
+  transition: 0.4s ease;
+}
+
+.feature-card:hover::before {
+  opacity: 1;
+}
+
+.feature-card svg {
+  margin-bottom: 24px;
+}
+
+.feature-card h3 {
+  font-size: 1.5rem;
+
+  margin-bottom: 18px;
+
+  font-weight: 700;
+}
+
+.feature-card p {
+  color: var(--text-light);
+
+  line-height: 1.8;
+}
+
+/* CTA */
+
+.cta-section {
+  margin: 120px 20px;
+
+  padding: 120px 30px;
+
+  border-radius: 40px;
+
+  background: linear-gradient(
+    135deg,
+    #2563eb,
+    #7c3aed
+  );
+
+  text-align: center;
+
+  color: white;
+
+  position: relative;
+
+  overflow: hidden;
+}
+
+.cta-section::before {
+  content: "";
+
+  position: absolute;
+
+  width: 500px;
+  height: 500px;
+
+  background: rgba(255, 255, 255, 0.08);
+
+  border-radius: 50%;
+
+  top: -200px;
+  right: -150px;
+}
+
+.cta-section h2 {
+  position: relative;
+
+  font-size: 3rem;
+
+  font-weight: 800;
+
+  margin-bottom: 25px;
+}
+
+.cta-section p {
+  position: relative;
+
+  max-width: 700px;
+
+  margin: auto;
+
+  line-height: 1.8;
+
+  color: rgba(255, 255, 255, 0.9);
+
+  margin-bottom: 45px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .hero {
+    min-height: auto;
+    padding: 100px 20px;
+  }
+
+  .hero h1 {
+    font-size: 3rem;
+    letter-spacing: -1px;
+  }
+
+  .hero p {
+    font-size: 1rem;
+  }
+
+  .section-title h2 {
+    font-size: 2.2rem;
+  }
+
+  .cta-section h2 {
+    font-size: 2.2rem;
+  }
+
+  .feature-card {
+    padding: 35px;
+  }
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\index.css =====
+
+/* =========================
+   ROOT RESET
+========================= */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* =========================
+   HTML / BODY
+========================= */
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  background: #f8fafc;
+  color: #0f172a;
+
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* =========================
+   DEFAULT ELEMENTS
+========================= */
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* =========================
+   APP ROOT
+========================= */
+
+#root {
+  display: flex;
+  flex-direction: column;
+}
+
+/* =========================
+   SCROLLBAR
+========================= */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* =========================
+   TEXT SELECTION
+========================= */
+
+::selection {
+  background: #c7d2fe;
+  color: #1e1b4b;
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\main.jsx =====
+
+import React from "react";
+import ReactDOM from "react-dom/client";
+
+import App from "./app/App";
+import { UserProvider } from "./features/auth/context/UserContext";
+
+import "./index.css";
+import "./styles/global.css";
+import "./styles/layout.css";
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <React.StrictMode>
+    <UserProvider>
+      <App />
+      {/* <MainLayout/> */}
+    </UserProvider>
+  </React.StrictMode>
+);
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\app\App.jsx =====
+
+import { RouterProvider } from "react-router-dom";
+import router from "./routes";
+
+// Global styles
+import "../styles/global.css";
+
+function App() {
+  return <RouterProvider router={router} />;
+}
+
+export default App;
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\app\routes.jsx =====
+
+import { createBrowserRouter } from "react-router-dom";
+
+// Layouts
+import PublicLayout from "../layouts/PublicLayout";
+import AppLayout from "../layouts/AppLayout";
+
+// Public pages
+import Landing from "../pages/public/Landing";
+import Login from "../pages/public/Login";
+
+// Protected pages
+import Dashboard from "../pages/app/Dashboard";
+import Courses from "../pages/app/Courses";
+import CourseDetails from "../pages/app/CourseDetails";
+import LearningWorkspace from "../pages/app/LearningWorkspace";
+import Roadmap from "../pages/app/Roadmap";
+import CreateCourse from "../pages/app/CreateCourse";
+
+// Auth
+import ProtectedRoute from "../features/auth/components/ProtectedRoute";
+
+const router = createBrowserRouter([
+  
+  // ✅ PUBLIC ROUTES
+  {
+    element: <PublicLayout />,
+    children: [
+      {
+        path: "/",
+        element: <Landing />,
+      },
+      {
+        path: "/login",
+        element: <Login />,
+      },
+    ],
+  },
+
+  // ✅ PROTECTED ROUTES
+  {
+    element: (
+      <ProtectedRoute>
+        <AppLayout />
+      </ProtectedRoute>
+    ),
+    children: [
+      {
+        path: "/dashboard",
+        element: <Dashboard />,
+      },
+      {
+        path: "/courses",
+        element: <Courses />,
+      },
+      {
+        path: "/courses/:id",
+        element: <CourseDetails />,
+      },
+      {
+        path: "/learn/:courseId",
+        element: <LearningWorkspace />,
+      },
+      {
+        path: "/roadmap",
+        element: <Roadmap />,
+      },
+      
+    {
+    path: "/create-course",
+    element: <CreateCourse />,
+    }
+
+    ],
+  },
+
+  // ✅ FALLBACK
+  {
+    path: "*",
+    element: <h1 style={{ padding: "2rem" }}>404 - Page Not Found</h1>,
+  },
+]);
+
+export default router;
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\auth\user\UserContext.jsx =====
+
+import { createContext, useContext, useState, useEffect } from "react";
+import { registerOrGetUser, getUserById } from "../../services/userService";
+
+const UserContext = createContext(null);
+
+export function UserProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("sv_user");
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        // Re-fetch to get fresh XP/level
+        getUserById(parsed.id)
+          .then((fresh) => { setUser(fresh); })
+          .catch(() => { setUser(parsed); })
+          .finally(() => setLoading(false));
+      } catch {
+        setLoading(false);
+      }
+    } else {
+      setLoading(false);
+    }
+  }, []);
+
+  const login = async (username, displayName) => {
+    const u = await registerOrGetUser({ username, displayName });
+    setUser(u);
+    localStorage.setItem("sv_user", JSON.stringify(u));
+    return u;
+  };
+
+  const refreshUser = async () => {
+    if (!user) return;
+    const fresh = await getUserById(user.id);
+    setUser(fresh);
+    localStorage.setItem("sv_user", JSON.stringify(fresh));
+    return fresh;
+  };
+
+  const logout = () => {
+    setUser(null);
+    localStorage.removeItem("sv_user");
+  };
+
+  return (
+    <UserContext.Provider value={{ user, setUser, loading, login, logout, refreshUser }}>
+      {children}
+    </UserContext.Provider>
+  );
+}
+
+export const useUser = () => useContext(UserContext);
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\components\Navbar.jsx =====
+
+import { useUser } from "../features/auth/context/UserContext";
+import { useNavigate } from "react-router-dom";
+
+export default function Navbar() {
+  const { user, logout } = useUser();
+  const navigate = useNavigate();
+
+  return (
+    <div className="navbar">
+
+      {/* LEFT */}
+      <div className="nav-left">
+        <h2 onClick={() => navigate("/dashboard")}>
+          🌿 SpringVerse
+        </h2>
+      </div>
+
+      {/* CENTER */}
+      {user && (
+        <div className="nav-center">
+          <span>Level {user.currentLevel}</span>
+          <span>{user.totalXp} XP</span>
+        </div>
+      )}
+
+      {/* RIGHT */}
+      <div className="nav-right">
+
+        {user && (
+          <>
+            <div className="avatar">
+              {user.displayName?.charAt(0) || "U"}
+            </div>
+
+            <button
+              className="logout-btn"
+              onClick={() => {
+                logout();
+                navigate("/login");
+              }}
+            >
+              Logout
+            </button>
+          </>
+        )}
+
+      </div>
+    </div>
+  );
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\components\Sidebar.jsx =====
+
+import { NavLink } from "react-router-dom";
+
+export default function Sidebar() {
+  return (
+    <div className="sidebar">
+
+      <NavLink
+        to="/dashboard"
+        className={({ isActive }) =>
+          isActive ? "nav-item active" : "nav-item"
+        }
+      >
+        🏠 Dashboard
+      </NavLink>
+
+      <NavLink
+        to="/courses"
+        className={({ isActive }) =>
+          isActive ? "nav-item active" : "nav-item"
+        }
+      >
+        📚 Courses
+      </NavLink>
+
+      <NavLink
+        to="/roadmap"
+        className={({ isActive }) =>
+          isActive ? "nav-item active" : "nav-item"
+        }
+      >
+        🗺️ Roadmap
+      </NavLink>
+
+      <NavLink
+        to="/create-course"
+        className={({ isActive }) =>
+          isActive ? "nav-item active" : "nav-item"
+        }
+      >
+        ➕ Create Course
+      </NavLink>
+
+    </div>
+  );
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\data\roadmapData.js =====
+
+export const roadmapData = [
+  {
+    id: 1,
+    track: "JAVA",
+    title: "Java Fundamentals",
+    icon: "☕",
+    description: "Master Java basics, OOP, collections, exceptions, and core programming concepts.",
+    requiredLevel: 1,
+    xp: 500,
+    lessons: 15,
+    unlocked: true,
+    courses: [
+      {
+        id: 101,
+        title: "Java Basics",
+        level: "BEGINNER",
+        xpReward: 500,
+        locked: false,
+      },
+      {
+        id: 102,
+        title: "Object-Oriented Programming",
+        level: "BEGINNER",
+        xpReward: 600,
+        locked: false,
+      },
+    ],
+  },
+
+  {
+    id: 2,
+    track: "SPRING_CORE",
+    title: "Spring Core",
+    icon: "🌱",
+    description: "Learn dependency injection, beans, application context, and Spring fundamentals.",
+    requiredLevel: 2,
+    xp: 1000,
+    lessons: 18,
+    unlocked: false,
+    courses: [
+      {
+        id: 201,
+        title: "Spring Core Fundamentals",
+        level: "INTERMEDIATE",
+        xpReward: 1000,
+        locked: true,
+      },
+    ],
+  },
+
+  {
+    id: 3,
+    track: "SPRING_BOOT",
+    title: "Spring Boot",
+    icon: "🚀",
+    description: "Build production-ready Java backend applications with Spring Boot.",
+    requiredLevel: 3,
+    xp: 1200,
+    lessons: 25,
+    unlocked: false,
+    courses: [
+      {
+        id: 301,
+        title: "Spring Boot Fundamentals",
+        level: "INTERMEDIATE",
+        xpReward: 1200,
+        locked: true,
+      },
+      {
+        id: 302,
+        title: "Spring Boot REST APIs",
+        level: "INTERMEDIATE",
+        xpReward: 1300,
+        locked: true,
+      },
+    ],
+  },
+
+  {
+    id: 4,
+    track: "REST_JPA",
+    title: "REST APIs & JPA",
+    icon: "🗄️",
+    description: "Learn REST API design, database integration, Spring Data JPA, and PostgreSQL.",
+    requiredLevel: 4,
+    xp: 1500,
+    lessons: 22,
+    unlocked: false,
+    courses: [
+      {
+        id: 401,
+        title: "REST API Development",
+        level: "INTERMEDIATE",
+        xpReward: 1500,
+        locked: true,
+      },
+      {
+        id: 402,
+        title: "Spring Data JPA",
+        level: "INTERMEDIATE",
+        xpReward: 1400,
+        locked: true,
+      },
+    ],
+  },
+
+  {
+    id: 5,
+    track: "SPRING_AI",
+    title: "Spring AI",
+    icon: "🤖",
+    description: "Integrate AI models, prompts, embeddings, vector databases, and RAG workflows.",
+    requiredLevel: 5,
+    xp: 2000,
+    lessons: 25,
+    unlocked: false,
+    courses: [
+      {
+        id: 501,
+        title: "Spring AI Fundamentals",
+        level: "ADVANCED",
+        xpReward: 2000,
+        locked: true,
+      },
+      {
+        id: 502,
+        title: "RAG with Spring AI",
+        level: "ADVANCED",
+        xpReward: 2200,
+        locked: true,
+      },
+    ],
+  },
+
+  {
+    id: 6,
+    track: "AGENTIC_AI",
+    title: "Agentic AI",
+    icon: "🧠",
+    description: "Build autonomous AI agents, workflows, tools, and multi-step reasoning systems.",
+    requiredLevel: 6,
+    xp: 3000,
+    lessons: 30,
+    unlocked: false,
+    courses: [
+      {
+        id: 601,
+        title: "Agentic AI Fundamentals",
+        level: "ADVANCED",
+        xpReward: 3000,
+        locked: true,
+      },
+      {
+        id: 602,
+        title: "AI Agent Workflows",
+        level: "ADVANCED",
+        xpReward: 3200,
+        locked: true,
+      },
+    ],
+  },
+];
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\features\ai\components\AITutor.jsx =====
+
+import { useState } from "react";
+import { askAI } from "../../../services/apiClient";
+
+export default function AITutor() {
+  const [message, setMessage] = useState("");
+  const [chat, setChat] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const sendMessage = async () => {
+    if (!message.trim() || loading) return;
+
+    const currentMessage = message.trim();
+
+    setChat((prev) => [
+      ...prev,
+      {
+        role: "user",
+        text: currentMessage,
+      },
+    ]);
+
+    setMessage("");
+
+    try {
+      setLoading(true);
+
+      const response = await askAI(currentMessage);
+
+      setChat((prev) => [
+        ...prev,
+        {
+          role: "ai",
+          text: response,
+        },
+      ]);
+    } catch (error) {
+      console.error(error);
+
+      setChat((prev) => [
+        ...prev,
+        {
+          role: "ai",
+          text: "AI is not available right now. Please check the backend AI configuration.",
+        },
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <aside className="ai-tutor">
+      <div className="ai-header">
+        <div>
+          <h3>🤖 AI Tutor</h3>
+          <p>Ask doubts while learning</p>
+        </div>
+      </div>
+
+      <div className="ai-chat">
+        {!chat.length && (
+          <div className="ai-welcome">
+            <div className="ai-welcome-icon">✨</div>
+            <h4>Need help?</h4>
+            <p>
+              Ask about Java, Spring Boot, REST APIs, JPA, or the current lesson.
+            </p>
+          </div>
+        )}
+
+        {chat.map((msg, index) => (
+          <div
+            key={index}
+            className={`chat-bubble ${msg.role}`}
+          >
+            {msg.text}
+          </div>
+        ))}
+
+        {loading && (
+          <div className="chat-bubble ai typing">
+            Thinking...
+          </div>
+        )}
+      </div>
+
+      <div className="ai-input">
+        <input
+          type="text"
+          placeholder="Ask AI Tutor..."
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") sendMessage();
+          }}
+        />
+
+        <button
+          onClick={sendMessage}
+          disabled={loading || !message.trim()}
+        >
+          Send
+        </button>
+      </div>
+    </aside>
+  );
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\features\auth\components\ProtectedRoute.jsx =====
+
+import { useUser } from "../context/UserContext";
+import { Navigate } from "react-router-dom";
+
+export default function ProtectedRoute({ children }) {
+  const { user, loading } = useUser();
+
+  // ✅ Wait while loading user from storage
+  if (loading) {
+    return <div style={{ padding: "2rem" }}>Loading...</div>;
+  }
+
+  // ✅ If not logged in → redirect
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  // ✅ If logged in → allow access
+  return children;
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\features\auth\context\UserContext.jsx =====
+
+import { createContext, useContext, useState, useEffect } from "react";
+import { registerOrGetUser, getUserById } from "../../../services/apiClient";
+
+const UserContext = createContext(null);
+
+export function UserProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("sv_user");
+
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+
+        getUserById(parsed.id)
+          .then((fresh) => {
+            setUser(fresh);
+            localStorage.setItem("sv_user", JSON.stringify(fresh));
+          })
+          .catch(() => {
+            setUser(parsed);
+          })
+          .finally(() => setLoading(false));
+      } catch {
+        setLoading(false);
+      }
+    } else {
+      setLoading(false);
+    }
+  }, []);
+
+  const login = async (username, displayName) => {
+    const userData = await registerOrGetUser({
+      username,
+      displayName,
+      avatarUrl: "",
+    });
+
+    setUser(userData);
+    localStorage.setItem("sv_user", JSON.stringify(userData));
+
+    return userData;
+  };
+
+  const refreshUser = async () => {
+    if (!user) return null;
+
+    const fresh = await getUserById(user.id);
+
+    setUser(fresh);
+    localStorage.setItem("sv_user", JSON.stringify(fresh));
+
+    return fresh;
+  };
+
+  const logout = () => {
+    setUser(null);
+    localStorage.removeItem("sv_user");
+  };
+
+  return (
+    <UserContext.Provider
+      value={{
+        user,
+        setUser,
+        loading,
+        login,
+        logout,
+        refreshUser,
+      }}
+    >
+      {children}
+    </UserContext.Provider>
+  );
+}
+
+export const useUser = () => useContext(UserContext);
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\features\courses\components\CourseCard.jsx =====
+
+import { useNavigate } from "react-router-dom";
+
+export default function CourseCard({ course }) {
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    if (course.locked) return;
+    navigate(`/courses/${course.id}`);
+  };
+
+  return (
+    <div
+      className={`course-card ${course.locked ? "locked" : ""}`}
+      onClick={handleClick}
+    >
+      {/* Thumbnail */}
+      <div className="course-thumb">
+        {course.thumbnail ? (
+          <img src={course.thumbnail} alt={course.title} />
+        ) : (
+          <div className="placeholder">📘</div>
+        )}
+      </div>
+
+      {/* Content */}
+      <div className="course-body">
+
+        <h3>{course.title}</h3>
+
+        <p className="course-desc">
+          {course.description}
+        </p>
+
+        <div className="course-meta">
+          <span>🎯 {course.level}</span>
+          <span>⚡ {course.xpReward} XP</span>
+        </div>
+
+        {/* Lock */}
+        {course.locked && (
+          <div className="locked-overlay">
+            🔒 Locked (Lv {course.requiredLevel})
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\features\courses\services\courseService.js =====
+
+import api from "../../../services/apiClient";
+
+/**
+ * ✅ Fetch all courses
+ */
+export const fetchCourses = async (userLevel = 1) => {
+  const res = await api.get(`/courses?userLevel=${userLevel}`);
+  return res.data;
+};
+
+/**
+ * ✅ Fetch course by ID
+ */
+export const fetchCourseById = async (id, userLevel = 1) => {
+  const res = await api.get(`/courses/${id}?userLevel=${userLevel}`);
+  return res.data;
+};
+
+/**
+ * ✅ Create new course
+ */
+export const createCourseService = async (courseData) => {
+  const res = await api.post("/courses", courseData);
+  return res.data;
+};
+
+/**
+ * ✅ Update course
+ */
+export const updateCourseService = async (id, courseData) => {
+  const res = await api.patch(`/courses/${id}`, courseData);
+  return res.data;
+};
+
+/**
+ * ✅ Delete course
+ */
+export const deleteCourseService = async (id) => {
+  await api.delete(`/courses/${id}`);
+};
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\features\gamification\components\XpBar.jsx =====
+
+export default function XpBar({
+  xp = 0,
+  xpToNext = 0,
+  percent = 0,
+  level = 1
+}) {
+  return (
+    <div className="xp-bar">
+
+      <div className="xp-header">
+        <span>Level {level}</span>
+        <span>{xp} XP</span>
+      </div>
+
+      <div className="xp-progress">
+        <div
+          className="xp-fill"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+
+      <div className="xp-footer">
+        {xpToNext > 0
+          ? `${xpToNext} XP to next level`
+          : "Max level reached 🎉"}
+      </div>
+
+    </div>
+  );
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\features\gamification\components\XPCard.jsx =====
+
+export default function XPCard({ user }) {
+  if (!user) return null;
+
+  return (
+    <div className="xp-card">
+
+      <h2>🏆 Your Progress</h2>
+
+      <div className="xp-level">
+        Level {user.currentLevel}
+      </div>
+
+      <div className="xp-title">
+        {user.currentLevelTitle}
+      </div>
+
+      <div className="xp-points">
+        {user.totalXp} XP
+      </div>
+
+      <div className="xp-progress">
+        <div
+          className="xp-fill"
+          style={{ width: `${user.progressPercent}%` }}
+        />
+      </div>
+
+      <div className="xp-next">
+        {user.xpToNextLevel > 0
+          ? `${user.xpToNextLevel} XP to next level`
+          : "Mastered 🎉"}
+      </div>
+
+    </div>
+  );
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\features\gamification\components\XpToast.jsx =====
+
+import { useEffect } from "react";
+
+export default function XpToast({ xp, onClose }) {
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      onClose();
+    }, 2000); // auto-hide after 2 sec
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <div className="xp-toast">
+      ⚡ +{xp} XP earned!
+    </div>
+  );
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\features\learning\components\LearnSidebar.jsx =====
+
+export default function LearnSidebar({
+  sections = [],
+  activeLesson,
+  onSelect,
+}) {
+  return (
+    <aside className="learn-sidebar">
+      <div className="learn-sidebar-header">
+        <span>📚</span>
+        <div>
+          <h3>Course Content</h3>
+          <p>{sections.length} sections</p>
+        </div>
+      </div>
+
+      {sections.map((section) => (
+        <div key={section.id} className="section-block">
+          <div className="section-title-row">
+            <h4>{section.title}</h4>
+            <span>{section.lessons?.length || 0}</span>
+          </div>
+
+          {section.lessons?.map((lesson) => (
+            <button
+              key={lesson.id}
+              className={`lesson-item ${
+                activeLesson?.id === lesson.id ? "active" : ""
+              } ${lesson.completed ? "completed" : ""}`}
+              onClick={() => onSelect(lesson)}
+            >
+              <span className="lesson-icon">
+                {lesson.completed ? "✓" : "▣"}
+              </span>
+
+              <span className="lesson-name">
+                {lesson.title}
+              </span>
+            </button>
+          ))}
+
+          {!section.lessons?.length && (
+            <div className="lesson-empty-small">
+              No lessons yet
+            </div>
+          )}
+        </div>
+      ))}
+    </aside>
+  );
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\features\learning\components\LessonViewer.jsx =====
+
+import QuizViewer from "../../quiz/components/QuizViewer";
+
+export default function LessonViewer({
+  lesson,
+  onComplete,
+  completing = false,
+}) {
+  if (!lesson) {
+    return (
+      <div className="lesson-empty">
+        <div className="lesson-empty-card">
+          <div className="empty-icon">📚</div>
+          <h2>Select a lesson to start learning</h2>
+          <p>
+            Choose a lesson from the course content panel to begin.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const isCompleted = Boolean(lesson.completed);
+
+  return (
+    <section className="lesson-viewer">
+      <div className="lesson-hero">
+        <div>
+          <span className="lesson-kicker">Current Lesson</span>
+          <h1>{lesson.title}</h1>
+        </div>
+
+        {isCompleted && (
+          <div className="completed-pill">
+            ✓ Completed
+          </div>
+        )}
+      </div>
+
+      <div className="lesson-meta">
+        <span>📘 {lesson.type || "THEORY"}</span>
+        <span>⚡ {lesson.xpReward || 0} XP</span>
+        <span>🧠 Java Learning Path</span>
+      </div>
+
+      {lesson.markdownContent && (
+        <article className="lesson-content premium-content">
+          <pre>{lesson.markdownContent}</pre>
+        </article>
+      )}
+
+      {lesson.exampleCode && (
+        <div className="lesson-code premium-code">
+          <div className="lesson-code-header">
+            <div>
+              <span className="code-dot red" />
+              <span className="code-dot yellow" />
+              <span className="code-dot green" />
+            </div>
+
+            <strong>{lesson.codeLanguage || "java"}</strong>
+          </div>
+
+          <pre>{lesson.exampleCode}</pre>
+        </div>
+      )}
+
+      <QuizViewer lessonId={lesson.id} />
+
+      <div className="lesson-actions">
+        <button
+          className="primary-btn complete-btn"
+          onClick={() => onComplete?.(lesson.id)}
+          disabled={isCompleted || completing}
+        >
+          {completing
+            ? "Completing..."
+            : isCompleted
+              ? "Lesson Completed ✓"
+              : "Mark Lesson as Complete"}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\features\learning\components\ProgressBar.jsx =====
+
+export default function ProgressBar({ percent = 0 }) {
+  return (
+    <div className="progress-container">
+
+      <div className="progress-header">
+        <span>Progress</span>
+        <span>{percent}%</span>
+      </div>
+
+      <div className="progress-bar">
+        <div
+          className="progress-fill"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+
+    </div>
+  );
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\features\learning\services\learningService.js =====
+
+import api from "../../../services/apiClient";
+
+/**
+ * ✅ Fetch all sections for a course
+ */
+export const fetchSections = async (courseId) => {
+  const res = await api.get(`/courses/${courseId}/sections`);
+  return res.data;
+};
+
+/**
+ * ✅ Fetch lessons inside a section
+ */
+export const fetchLessons = async (sectionId) => {
+  const res = await api.get(`/sections/${sectionId}/lessons`);
+  return res.data;
+};
+
+/**
+ * ✅ Fetch course progress for a user
+ */
+export const fetchCourseProgress = async (userId, courseId) => {
+  const res = await api.get(
+    `/progress/users/${userId}/courses/${courseId}`
+  );
+  return res.data;
+};
+
+/**
+ * ✅ Mark lesson completed
+ */
+export const completeLesson = async (userId, lessonId) => {
+  const res = await api.post(
+    `/progress/users/${userId}/lessons/${lessonId}/complete`
+  );
+  return res.data;
+};
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\features\quiz\components\QuizOption.jsx =====
+
+export default function QuizOption({
+  option,
+  selected,
+  disabled,
+  result,
+  onSelect,
+}) {
+  const isCorrectOption = result?.correctOptionId === option.id;
+  const isSelectedWrong =
+    result && selected && selected === option.id && !result.correct;
+
+  let optionClass = "quiz-option";
+
+  if (selected === option.id) {
+    optionClass += " selected";
+  }
+
+  if (isCorrectOption) {
+    optionClass += " correct";
+  }
+
+  if (isSelectedWrong) {
+    optionClass += " wrong";
+  }
+
+  return (
+    <button
+      type="button"
+      className={optionClass}
+      disabled={disabled}
+      onClick={() => onSelect(option.id)}
+      style={{
+        width: "100%",
+        textAlign: "left",
+        padding: "12px 14px",
+        borderRadius: "12px",
+        border: selected === option.id ? "2px solid #4f46e5" : "1px solid #e2e8f0",
+        background: isCorrectOption
+          ? "#dcfce7"
+          : isSelectedWrong
+            ? "#fee2e2"
+            : selected === option.id
+              ? "#eef2ff"
+              : "#ffffff",
+        color: "#0f172a",
+        fontWeight: 700,
+        cursor: disabled ? "not-allowed" : "pointer",
+      }}
+    >
+      {option.text}
+    </button>
+  );
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\features\quiz\components\QuizViewer.jsx =====
+
+import { useEffect, useState } from "react";
+
+import QuizOption from "./QuizOption";
+import { getQuizzes, checkAnswer } from "../../../services/apiClient";
+import { useUser } from "../../auth/context/UserContext";
+
+export default function QuizViewer({ lessonId }) {
+  const { user, refreshUser } = useUser();
+
+  const [quizzes, setQuizzes] = useState([]);
+  const [selectedOptions, setSelectedOptions] = useState({});
+  const [results, setResults] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [submittingQuizId, setSubmittingQuizId] = useState(null);
+
+  useEffect(() => {
+    if (lessonId) {
+      loadQuizzes();
+    }
+  }, [lessonId]);
+
+  const loadQuizzes = async () => {
+    try {
+      setLoading(true);
+      setSelectedOptions({});
+      setResults({});
+
+      const data = await getQuizzes(lessonId);
+      setQuizzes(data || []);
+    } catch (error) {
+      console.error("Failed to load quizzes:", error);
+      setQuizzes([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const selectOption = (quizId, optionId) => {
+    if (results[quizId]) return;
+
+    setSelectedOptions((prev) => ({
+      ...prev,
+      [quizId]: optionId,
+    }));
+  };
+
+  const submitAnswer = async (quizId) => {
+    const selectedOptionId = selectedOptions[quizId];
+
+    if (!selectedOptionId) {
+      alert("Please select an option");
+      return;
+    }
+
+    try {
+      setSubmittingQuizId(quizId);
+
+      const result = await checkAnswer(lessonId, {
+        quizId,
+        selectedOptionId,
+        userId: user?.id,
+      });
+
+      setResults((prev) => ({
+        ...prev,
+        [quizId]: result,
+      }));
+
+      if (result?.xpEarned > 0) {
+        await refreshUser();
+      }
+    } catch (error) {
+      console.error("Failed to submit quiz answer:", error);
+      alert("Failed to submit answer");
+    } finally {
+      setSubmittingQuizId(null);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="quiz-card">
+        <h3>Quiz</h3>
+        <p>Loading quizzes...</p>
+      </div>
+    );
+  }
+
+  if (!quizzes.length) {
+    return null;
+  }
+
+  return (
+    <div className="quiz-section" style={{ marginTop: "24px" }}>
+      <h3 style={{ marginBottom: "16px" }}>🧠 Quick Quiz</h3>
+
+      {quizzes.map((quiz, index) => {
+        const selected = selectedOptions[quiz.id];
+        const result = results[quiz.id];
+        const answered = Boolean(result);
+
+        return (
+          <div
+            key={quiz.id}
+            className="quiz-card"
+            style={{
+              padding: "22px",
+              borderRadius: "20px",
+              background: "#ffffff",
+              border: "1px solid #e2e8f0",
+              boxShadow: "0 4px 12px rgba(15, 23, 42, 0.06)",
+              marginBottom: "18px",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                gap: "12px",
+                marginBottom: "16px",
+              }}
+            >
+              <h4 style={{ margin: 0 }}>
+                {index + 1}. {quiz.question}
+              </h4>
+
+              <span
+                style={{
+                  whiteSpace: "nowrap",
+                  color: "#4f46e5",
+                  fontWeight: 800,
+                }}
+              >
+                ⚡ {quiz.xpReward} XP
+              </span>
+            </div>
+
+            <div
+              style={{
+                display: "grid",
+                gap: "10px",
+              }}
+            >
+              {quiz.options?.map((option) => (
+                <QuizOption
+                  key={option.id}
+                  option={option}
+                  selected={selected}
+                  disabled={answered}
+                  result={result}
+                  onSelect={(optionId) => selectOption(quiz.id, optionId)}
+                />
+              ))}
+            </div>
+
+            {!answered && (
+              <button
+                className="primary-btn"
+                style={{ marginTop: "16px" }}
+                disabled={submittingQuizId === quiz.id}
+                onClick={() => submitAnswer(quiz.id)}
+              >
+                {submittingQuizId === quiz.id ? "Checking..." : "Submit Answer"}
+              </button>
+            )}
+
+            {answered && (
+              <div
+                style={{
+                  marginTop: "16px",
+                  padding: "12px 14px",
+                  borderRadius: "12px",
+                  background: result.correct ? "#dcfce7" : "#fee2e2",
+                  color: result.correct ? "#166534" : "#991b1b",
+                  fontWeight: 800,
+                }}
+              >
+                {result.correct
+                  ? `Correct! +${result.xpEarned} XP earned ⚡`
+                  : "Wrong answer. Check the highlighted correct option."}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\layouts\AppLayout.jsx =====
+
+import { Outlet, useLocation } from "react-router-dom";
+import Navbar from "../components/Navbar";
+import Sidebar from "../components/Sidebar";
+
+export default function AppLayout() {
+  const location = useLocation();
+
+  const isLearningPage = location.pathname.startsWith("/learn/");
+
+  return (
+    <div className="app-layout">
+      <Navbar />
+
+      <div className={`app-body ${isLearningPage ? "learning-body" : ""}`}>
+        {!isLearningPage && <Sidebar />}
+
+        <main className={isLearningPage ? "learning-content" : "app-content"}>
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\layouts\PublicLayout.jsx =====
+
+import { Outlet } from "react-router-dom";
+
+export default function PublicLayout() {
+  return (
+    <div className="public-layout">
+
+      {/* Background wrapper (for gradient/full-screen UI) */}
+      <div className="public-container">
+        <Outlet />
+      </div>
+
+    </div>
+  );
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\pages\Home.jsx =====
+
+import Hero from "../components/Hero";
+import { Link } from "react-router-dom";
+import {
+  Code,
+  Brain,
+  Rocket,
+} from "lucide-react";
+
+function Home() {
+  return (
+    <>
+      <Hero />
+
+      {/* SECTION 1 */}
+      <section className="section"
+        style={{
+          padding: "100px 20px",
+          textAlign: "center",
+          background:
+            "linear-gradient(to bottom, #f8fafc, #ffffff)",
+        }}
+      >
+        <h2
+          style={{
+            fontSize: "3rem",
+            fontWeight: "700",
+            color: "#0f172a",
+            marginBottom: "20px",
+          }}
+        >
+          Learn by Building Real Projects
+        </h2>
+
+        <p
+          style={{
+            maxWidth: "700px",
+            margin: "0 auto",
+            color: "#64748b",
+            fontSize: "1.1rem",
+            lineHeight: "1.8",
+            marginBottom: "40px",
+          }}
+        >
+          Master Spring Boot, Spring AI, Agentic AI,
+          Full Stack Development, and build
+          production-ready applications that prepare
+          you for real industry work.
+        </p>
+
+        <div
+          style={{
+            display: "flex",
+            gap: "20px",
+            justifyContent: "center",
+            flexWrap: "wrap",
+          }}
+        >
+          <Link to="/courses">
+            <button className="primary-btn">
+              Browse Courses
+            </button>
+          </Link>
+
+          <button className="secondary-btn">
+            Watch Demo
+          </button>
+        </div>
+      </section>
+
+      {/* FEATURES */}
+      <section className="section"
+        style={{
+          padding: "80px 20px",
+          background: "#ffffff",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: "1200px",
+            margin: "0 auto",
+            display: "grid",
+            gridTemplateColumns:
+              "repeat(auto-fit, minmax(280px, 1fr))",
+            gap: "30px",
+          }}
+        >
+
+          <div className="section-title">
+  <h2>Why Learn With Us?</h2>
+  <p>
+    Learn cutting-edge AI and backend
+    technologies with practical projects and
+    real-world applications.
+  </p>
+</div>
+
+          {/* CARD 1 */}
+          <div className="feature-card">
+            <Code size={40} color="#2563eb" />
+            <h3>Project Based</h3>
+            <p>
+              Learn by creating real-world
+              applications instead of just watching
+              tutorials.
+            </p>
+          </div>
+
+          {/* CARD 2 */}
+          <div className="feature-card">
+            <Brain size={40} color="#7c3aed" />
+            <h3>AI Focused</h3>
+            <p>
+              Build intelligent AI agents using
+              Spring AI, OpenAI APIs, and Agentic
+              workflows.
+            </p>
+          </div>
+
+          {/* CARD 3 */}
+          <div className="feature-card">
+            <Rocket size={40} color="#ea580c" />
+            <h3>Career Ready</h3>
+            <p>
+              Gain practical skills that help you
+              crack interviews and build your
+              developer portfolio.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA SECTION */}
+      <section className="section"
+        style={{
+          padding: "100px 20px",
+          textAlign: "center",
+          background:
+            "linear-gradient(135deg, #0f172a, #1e293b)",
+          color: "white",
+        }}
+      >
+        <h2
+          style={{
+            fontSize: "2.5rem",
+            marginBottom: "20px",
+          }}
+        >
+          Start Your AI Development Journey
+        </h2>
+
+        <p
+          style={{
+            color: "#cbd5e1",
+            maxWidth: "650px",
+            margin: "0 auto 40px",
+            lineHeight: "1.7",
+          }}
+        >
+          Learn modern backend systems, AI
+          integration, microservices, and full stack
+          engineering with hands-on mentorship.
+        </p>
+
+        <Link to="/courses">
+          <button className="primary-btn">
+            Get Started
+          </button>
+        </Link>
+      </section>
+    </>
+  );
+}
+
+export default Home;
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\pages\LessonPage.jsx =====
+
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\pages\LessonViewer.jsx =====
+
+import QuizViewer from "../../quiz/components/QuizViewer";
+
+export default function LessonViewer({
+  lesson,
+  onComplete,
+  completing = false,
+}) {
+  if (!lesson) {
+    return (
+      <div className="lesson-empty">
+        <h2>Select a lesson to start learning 📚</h2>
+        <p>
+          This course may not have lessons yet. Add lessons under each section
+          from backend/API to begin learning.
+        </p>
+      </div>
+    );
+  }
+
+  const isCompleted = Boolean(lesson.completed);
+
+  return (
+    <div className="lesson-viewer">
+      <div className="lesson-header">
+        <h2>{lesson.title}</h2>
+
+        <div className="lesson-meta">
+          <span>📘 {lesson.type || "THEORY"}</span>
+          <span>⚡ {lesson.xpReward || 0} XP</span>
+          {isCompleted && <span>✅ Completed</span>}
+        </div>
+      </div>
+
+      {lesson.markdownContent && (
+        <div className="lesson-content">
+          <pre>{lesson.markdownContent}</pre>
+        </div>
+      )}
+
+      {lesson.exampleCode && (
+        <div className="lesson-code">
+          <div className="lesson-code-header">
+            <strong>Example Code</strong>
+            <span>{lesson.codeLanguage || "java"}</span>
+          </div>
+
+          <pre>{lesson.exampleCode}</pre>
+        </div>
+      )}
+
+      <QuizViewer lessonId={lesson.id} />
+
+      <div className="lesson-actions">
+        <button
+          className="primary-btn"
+          onClick={() => onComplete?.(lesson.id)}
+          disabled={isCompleted || completing}
+        >
+          {completing
+            ? "Completing..."
+            : isCompleted
+              ? "Completed ✅"
+              : "Mark as Complete"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\pages\ModulePage.jsx =====
+
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\pages\app\CourseDetails.jsx =====
+
+import { useParams, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { getCourseById } from "../../services/apiClient";
+import { useUser } from "../../features/auth/context/UserContext";
+
+export default function CourseDetails() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { user } = useUser();
+
+  const [course, setCourse] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (id && user) {
+      loadCourse();
+    }
+  }, [id, user]);
+
+  const loadCourse = async () => {
+    try {
+      setLoading(true);
+
+      const data = await getCourseById(
+        id,
+        user?.currentLevel || 1
+      );
+
+      setCourse(data);
+    } catch (error) {
+      console.error("Failed to load course:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) return <h2>Loading...</h2>;
+
+  if (!course) return <h2>Course not found</h2>;
+
+  return (
+    <div className="course-details">
+      <h1>{course.title}</h1>
+
+      <p>{course.description}</p>
+
+      <div className="course-meta">
+        <span>Level: {course.level}</span>
+        <span>XP: {course.xpReward}</span>
+        <span>Lessons: {course.lessonCount || 0}</span>
+      </div>
+
+      {course.locked ? (
+        <button disabled>
+          🔒 Locked until Level {course.requiredLevel}
+        </button>
+      ) : (
+        <button onClick={() => navigate(`/learn/${course.id}`)}>
+          🚀 Start Learning
+        </button>
+      )}
+    </div>
+  );
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\pages\app\Courses.jsx =====
+
+import { useEffect, useState } from "react";
+import { getAllCourses } from "../../services/apiClient";
+import CourseCard from "../../features/courses/components/CourseCard";
+import { useUser } from "../../features/auth/context/UserContext";
+
+export default function Courses() {
+  const { user } = useUser();
+  const [courses, setCourses] = useState([]);
+
+  useEffect(() => {
+    if (user) {
+      loadCourses();
+    }
+  }, [user]);
+
+  const loadCourses = async () => {
+    try {
+      const data = await getAllCourses(user?.currentLevel || 1);
+      setCourses(data);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  return (
+    <div className="courses-page">
+      <h1>All Courses</h1>
+
+      <div className="course-grid">
+        {courses.map((course) => (
+          <CourseCard key={course.id} course={course} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\pages\app\CreateCourse.jsx =====
+
+import { useState } from "react";
+import { createCourse } from "../../services/apiClient";
+import { useNavigate } from "react-router-dom";
+
+export default function CreateCourse() {
+  const navigate = useNavigate();
+
+  const [form, setForm] = useState({
+    title: "",
+    description: "",
+    level: "BEGINNER",
+    track: "JAVA",
+    requiredLevel: 1,
+    xpReward: 500,
+    orderNo: 1,
+  });
+
+  const [loading, setLoading] = useState(false);
+
+  const handleChange = (field, value) => {
+    setForm((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  const handleSubmit = async () => {
+    if (!form.title.trim()) {
+      alert("Title is required");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      await createCourse(form);
+
+      alert("✅ Course created successfully!");
+
+      navigate("/courses"); // redirect after create
+    } catch (err) {
+      console.error(err);
+      alert("❌ Failed to create course");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="create-course-page">
+
+      <h1>Create New Course</h1>
+
+      <div className="form-group">
+        <input
+          placeholder="Course Title"
+          value={form.title}
+          onChange={(e) => handleChange("title", e.target.value)}
+        />
+      </div>
+
+      <div className="form-group">
+        <textarea
+          placeholder="Course Description"
+          value={form.description}
+          onChange={(e) => handleChange("description", e.target.value)}
+        />
+      </div>
+
+      <div className="form-group">
+        <label>Level</label>
+        <select
+          value={form.level}
+          onChange={(e) => handleChange("level", e.target.value)}
+        >
+          <option value="BEGINNER">BEGINNER</option>
+          <option value="INTERMEDIATE">INTERMEDIATE</option>
+          <option value="ADVANCED">ADVANCED</option>
+        </select>
+      </div>
+
+      <div className="form-group">
+        <label>Track</label>
+        <select
+          value={form.track}
+          onChange={(e) => handleChange("track", e.target.value)}
+        >
+          <option value="JAVA">JAVA</option>
+          <option value="SPRING_CORE">SPRING CORE</option>
+          <option value="SPRING_BOOT">SPRING BOOT</option>
+          <option value="REST_JPA">REST & JPA</option>
+          <option value="SPRING_AI">SPRING AI</option>
+          <option value="AGENTIC_AI">AGENTIC AI</option>
+        </select>
+      </div>
+
+      <div className="form-group">
+        <label>Required Level</label>
+        <input
+          type="number"
+          value={form.requiredLevel}
+          onChange={(e) =>
+            handleChange("requiredLevel", Number(e.target.value))
+          }
+        />
+      </div>
+
+      <div className="form-group">
+        <label>XP Reward</label>
+        <input
+          type="number"
+          value={form.xpReward}
+          onChange={(e) =>
+            handleChange("xpReward", Number(e.target.value))
+          }
+        />
+      </div>
+
+      <div className="form-group">
+        <label>Order</label>
+        <input
+          type="number"
+          value={form.orderNo}
+          onChange={(e) =>
+            handleChange("orderNo", Number(e.target.value))
+          }
+        />
+      </div>
+
+      <button onClick={handleSubmit} disabled={loading}>
+        {loading ? "Creating..." : "Create Course"}
+      </button>
+
+    </div>
+  );
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\pages\app\Dashboard.jsx =====
+
+import { useNavigate } from "react-router-dom";
+import { useUser } from "../../features/auth/context/UserContext";
+import XpBar from "../../features/gamification/components/XpBar";
+
+export default function Dashboard() {
+  const { user } = useUser();
+  const navigate = useNavigate();
+
+  if (!user) return null;
+
+  return (
+    <div className="dashboard-page">
+
+      <h1>Welcome back, {user.displayName || user.username} 👋</h1>
+
+      <XpBar
+        xp={user.totalXp}
+        xpToNext={user.xpToNextLevel}
+        percent={user.progressPercent}
+        level={user.currentLevel}
+      />
+
+      <div className="dashboard-actions">
+        <button onClick={() => navigate("/courses")}>
+          📚 Browse Courses
+        </button>
+
+        <button onClick={() => navigate("/roadmap")}>
+          🗺️ Your Roadmap
+        </button>
+      </div>
+
+    </div>
+  );
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\pages\app\LearningWorkspace.jsx =====
+
+import { useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+
+import LearnSidebar from "../../features/learning/components/LearnSidebar";
+import LessonViewer from "../../features/learning/components/LessonViewer";
+import AITutor from "../../features/ai/components/AITutor";
+import ProgressBar from "../../features/learning/components/ProgressBar";
+
+import { useUser } from "../../features/auth/context/UserContext";
+
+import {
+  getSections,
+  getLessons,
+  completeLesson,
+  getCourseProgress,
+} from "../../services/apiClient";
+
+export default function LearningWorkspace() {
+  const { courseId } = useParams();
+  const { user, refreshUser } = useUser();
+
+  const [sections, setSections] = useState([]);
+  const [activeLesson, setActiveLesson] = useState(null);
+  const [progress, setProgress] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [completing, setCompleting] = useState(false);
+
+  useEffect(() => {
+    if (courseId && user?.id) {
+      loadWorkspace();
+    }
+  }, [courseId, user?.id]);
+
+  const loadWorkspace = async () => {
+    try {
+      setLoading(true);
+
+      const rawSections = await getSections(courseId);
+      const progressData = await getCourseProgress(user.id, courseId);
+      const completedIds = new Set(progressData.completedLessonIds || []);
+
+      const sectionsWithLessons = await Promise.all(
+        rawSections.map(async (section) => {
+          const lessons = await getLessons(section.id);
+
+          return {
+            ...section,
+            lessons: lessons.map((lesson) => ({
+              ...lesson,
+              completed: completedIds.has(lesson.id),
+            })),
+          };
+        })
+      );
+
+      setSections(sectionsWithLessons);
+      setProgress(progressData);
+
+      const allLessons = sectionsWithLessons.flatMap(
+        (section) => section.lessons || []
+      );
+
+      const firstIncompleteLesson = allLessons.find(
+        (lesson) => !lesson.completed
+      );
+
+      setActiveLesson(firstIncompleteLesson || allLessons[0] || null);
+    } catch (error) {
+      console.error("Failed to load workspace:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCompleteLesson = async (lessonId) => {
+    if (!lessonId || !user?.id) return;
+
+    try {
+      setCompleting(true);
+
+      await completeLesson(user.id, lessonId);
+      await refreshUser();
+
+      const progressData = await getCourseProgress(user.id, courseId);
+      const completedIds = new Set(progressData.completedLessonIds || []);
+
+      setProgress(progressData);
+
+      setSections((prevSections) =>
+        prevSections.map((section) => ({
+          ...section,
+          lessons: section.lessons.map((lesson) => ({
+            ...lesson,
+            completed: completedIds.has(lesson.id),
+          })),
+        }))
+      );
+
+      setActiveLesson((prev) =>
+        prev
+          ? {
+              ...prev,
+              completed: completedIds.has(prev.id),
+            }
+          : prev
+      );
+    } catch (error) {
+      console.error("Failed to complete lesson:", error);
+      alert("Failed to complete lesson");
+    } finally {
+      setCompleting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="workspace-loading">
+        <div className="loader-card">
+          <div className="loader-spinner" />
+          <p>Loading your learning workspace...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+  <div className="learning-page-shell">
+    <button
+      className="learning-back-btn"
+      onClick={() => window.history.back()}
+    >
+      ← Back
+    </button>
+
+    <div className="learning-workspace">
+      <LearnSidebar
+        sections={sections}
+        activeLesson={activeLesson}
+        onSelect={setActiveLesson}
+      />
+
+      <main className="learning-main">
+        {progress && (
+          <div className="learning-progress-card">
+            <div className="progress-card-header">
+              <div>
+                <h4>Course Progress</h4>
+                <p>
+                  {progress.completedLessons} of {progress.totalLessons} lessons completed
+                </p>
+              </div>
+
+              <strong>{progress.progressPercent}%</strong>
+            </div>
+
+            <ProgressBar percent={progress.progressPercent} />
+          </div>
+        )}
+
+        <LessonViewer
+          lesson={activeLesson}
+          onComplete={handleCompleteLesson}
+          completing={completing}
+        />
+      </main>
+
+      <AITutor />
+    </div>
+  </div>
+);
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\pages\app\Roadmap.jsx =====
+
+import { useEffect, useState } from "react";
+import { getRoadmap } from "../../services/apiClient";
+import { useUser } from "../../features/auth/context/UserContext";
+
+export default function Roadmap() {
+  const { user } = useUser();
+  const [roadmap, setRoadmap] = useState(null);
+
+  useEffect(() => {
+    if (user) {
+      loadRoadmap();
+    }
+  }, [user]);
+
+  const loadRoadmap = async () => {
+    const data = await getRoadmap(user.id);
+    setRoadmap(data);
+  };
+
+  if (!roadmap) return <h2>Loading roadmap...</h2>;
+
+  return (
+    <div className="roadmap-page">
+      <h1>Your Learning Roadmap</h1>
+
+      <p>
+        Level {roadmap.userLevel} — {roadmap.userLevelTitle}
+      </p>
+
+      <div className="roadmap-tracks">
+        {roadmap.tracks.map((track) => (
+          <div key={track.track} className="track-card">
+            <h3>
+              {track.trackIcon} {track.trackTitle}
+            </h3>
+
+            {track.courses.map((c) => (
+              <div key={c.id} className="course-row">
+                {c.title}
+                {c.locked && <span> 🔒</span>}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\pages\app\styles\LearningWorkspace.css =====
+
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\pages\public\Landing.css =====
+
+* {
+  box-sizing: border-box;
+}
+
+/* NAVBAR */
+
+.landing-nav {
+  width: min(1180px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 24px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.logo-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-links button {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.95rem;
+  cursor: pointer;
+  padding: 10px 14px;
+  border-radius: 999px;
+  transition: 0.25s ease;
+}
+
+.nav-links button:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.nav-links .nav-login {
+  background: #8cffb1;
+  color: #062513;
+  font-weight: 700;
+  box-shadow: 0 10px 30px rgba(140, 255, 177, 0.25);
+}
+
+.nav-links .nav-login:hover {
+  background: #b3ffc9;
+  color: #062513;
+}
+
+/* HERO */
+
+.landing-hero {
+  width: min(1180px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 80px 0 70px;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 56px;
+}
+
+.hero-content {
+  animation: fadeUp 0.8s ease both;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 22px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  color: #caffdc;
+  background: rgba(140, 255, 177, 0.12);
+  border: 1px solid rgba(140, 255, 177, 0.24);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.landing-hero h1 {
+  margin: 0;
+  font-size: clamp(3rem, 7vw, 5.8rem);
+  line-height: 0.95;
+  letter-spacing: -0.08em;
+  font-weight: 900;
+}
+
+.landing-hero h1::selection,
+.landing-hero p::selection {
+  background: #8cffb1;
+  color: #062513;
+}
+
+.landing-hero p {
+  max-width: 620px;
+  margin: 26px 0 0;
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.hero-actions {
+  margin-top: 34px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.primary-btn,
+.secondary-btn,
+.landing-cta button {
+  border: none;
+  border-radius: 999px;
+  padding: 15px 24px;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, #8cffb1, #34d399);
+  color: #062513;
+  box-shadow: 0 18px 40px rgba(52, 211, 153, 0.28);
+}
+
+.primary-btn:hover,
+.landing-cta button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 24px 55px rgba(52, 211, 153, 0.38);
+}
+
+.secondary-btn {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+}
+
+.secondary-btn:hover {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.hero-stats {
+  margin-top: 40px;
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.hero-stats div {
+  min-width: 110px;
+  padding: 16px 18px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.075);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.hero-stats strong {
+  display: block;
+  font-size: 1.45rem;
+  color: #8cffb1;
+}
+
+.hero-stats span {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+/* HERO VISUAL */
+
+.hero-visual {
+  position: relative;
+  min-height: 430px;
+  display: grid;
+  place-items: center;
+  animation: fadeUp 0.9s ease 0.1s both;
+}
+
+.code-card {
+  width: min(100%, 520px);
+  border-radius: 30px;
+  overflow: hidden;
+  background: rgba(3, 15, 9, 0.72);
+  border: 1px solid rgba(140, 255, 177, 0.18);
+  box-shadow:
+    0 35px 90px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(18px);
+}
+
+.code-header {
+  display: flex;
+  gap: 8px;
+  padding: 18px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.code-header span {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+}
+
+.code-header span:nth-child(1) {
+  background: #ff5f57;
+}
+
+.code-header span:nth-child(2) {
+  background: #ffbd2e;
+}
+
+.code-header span:nth-child(3) {
+  background: #28c840;
+}
+
+.code-card pre {
+  margin: 0;
+  padding: 26px;
+  overflow-x: auto;
+  color: #caffdc;
+  font-size: 0.95rem;
+  line-height: 1.75;
+}
+
+.floating-card {
+  position: absolute;
+  padding: 14px 18px;
+  border-radius: 20px;
+  color: #062513;
+  background: #ffffff;
+  font-weight: 800;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.32);
+}
+
+.top-card {
+  top: 40px;
+  right: 10px;
+  animation: float 4s ease-in-out infinite;
+}
+
+.bottom-card {
+  left: 20px;
+  bottom: 42px;
+  animation: float 4s ease-in-out infinite reverse;
+}
+
+/* FEATURES */
+
+.landing-features {
+  width: min(1180px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 65px 0;
+}
+
+.section-heading {
+  text-align: center;
+  margin-bottom: 34px;
+}
+
+.section-heading span {
+  color: #8cffb1;
+  font-weight: 800;
+}
+
+.section-heading h2 {
+  margin: 10px auto 0;
+  max-width: 720px;
+  font-size: clamp(2rem, 4vw, 3.3rem);
+  line-height: 1.05;
+  letter-spacing: -0.06em;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.feature-card {
+  padding: 30px;
+  min-height: 240px;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.075);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.2);
+  transition:
+    transform 0.25s ease,
+    background 0.25s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-8px);
+  background: rgba(255, 255, 255, 0.105);
+}
+
+.feature-icon {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 22px;
+  font-size: 1.6rem;
+  border-radius: 20px;
+  background: rgba(140, 255, 177, 0.13);
+}
+
+.feature-card h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.feature-card p {
+  margin: 12px 0 0;
+  color: rgba(255, 255, 255, 0.66);
+  line-height: 1.7;
+}
+
+/* CTA */
+
+.landing-cta {
+  width: min(980px, calc(100% - 40px));
+  margin: 40px auto 80px;
+  padding: 56px 28px;
+  text-align: center;
+  border-radius: 36px;
+  background:
+    linear-gradient(135deg, rgba(140, 255, 177, 0.18), rgba(255, 255, 255, 0.08)),
+    rgba(255, 255, 255, 0.065);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.28);
+}
+
+.landing-cta h2 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.06em;
+}
+
+.landing-cta p {
+  margin: 14px 0 26px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.landing-cta button {
+  background: linear-gradient(135deg, #8cffb1, #34d399);
+  color: #062513;
+}
+
+/* FOOTER */
+
+.landing-footer {
+  padding: 28px 20px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.5);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ANIMATIONS */
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .landing-hero {
+    grid-template-columns: 1fr;
+    padding-top: 45px;
+    text-align: center;
+  }
+
+  .landing-hero p {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-actions,
+  .hero-stats {
+    justify-content: center;
+  }
+
+  .feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-visual {
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 620px) {
+  .landing-nav {
+    width: min(100% - 28px, 1180px);
+  }
+
+  .nav-links button:not(.nav-login) {
+    display: none;
+  }
+
+  .landing-hero,
+  .landing-features {
+    width: min(100% - 28px, 1180px);
+  }
+
+  .landing-hero h1 {
+    font-size: 3rem;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+  }
+
+  .primary-btn,
+  .secondary-btn {
+    width: 100%;
+  }
+
+  .floating-card {
+    display: none;
+  }
+
+  .code-card pre {
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .landing-nav {
+    padding: 18px 0;
+  }
+
+  .logo {
+    font-size: 1.1rem;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+  }
+
+  .landing-hero {
+    padding: 32px 0 50px;
+  }
+
+  .hero-badge {
+    font-size: 0.78rem;
+    padding: 8px 12px;
+  }
+
+  .landing-hero h1 {
+    font-size: 2.55rem;
+    line-height: 1;
+  }
+
+  .landing-hero p {
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+
+  .hero-stats {
+    gap: 12px;
+  }
+
+  .hero-stats div {
+    width: 100%;
+  }
+
+  .hero-visual {
+    min-height: 300px;
+  }
+
+  .code-card {
+    border-radius: 22px;
+  }
+
+  .code-header {
+    padding: 14px;
+  }
+
+  .code-card pre {
+    padding: 18px;
+    font-size: 0.68rem;
+  }
+
+  .landing-features {
+    padding: 45px 0;
+  }
+
+  .section-heading h2 {
+    font-size: 2rem;
+  }
+
+  .feature-card {
+    padding: 24px;
+    min-height: auto;
+    border-radius: 24px;
+  }
+
+  .landing-cta {
+    margin: 25px auto 55px;
+    padding: 42px 22px;
+    border-radius: 28px;
+  }
+
+  .landing-cta h2 {
+    font-size: 2rem;
+  }
+
+  .landing-footer {
+    font-size: 0.85rem;
+  }
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\pages\public\Landing.jsx =====
+
+import { useNavigate } from "react-router-dom";
+import "./Landing.css";
+
+export default function Landing() {
+  const navigate = useNavigate();
+
+  return (
+    <div className="landing">
+      {/* NAVBAR */}
+      <header className="landing-nav">
+        <div className="logo">
+          <span className="logo-icon">🌿</span>
+          <span>SpringVerse</span>
+        </div>
+
+        <nav className="nav-links">
+          <button onClick={() => navigate("/courses")}>Courses</button>
+          {/* <button onClick={() => navigate("/about")}>About</button> */}
+          <button onClick={() => navigate("/login")} className="nav-login">
+            Login
+          </button>
+        </nav>
+      </header>
+
+      {/* HERO SECTION */}
+      <section className="landing-hero">
+        <div className="hero-content">
+          <div className="hero-badge">🚀 Learn Spring Boot + AI Faster</div>
+
+          <h1>
+            Master Spring Boot,
+            <br />
+            Build Real AI Systems
+          </h1>
+
+          <p>
+            Learn Java, Spring Boot, REST APIs, Microservices, and AI with a
+            hands-on gamified platform. Earn XP, unlock levels, and become
+            job-ready through real-world projects.
+          </p>
+
+          <div className="hero-actions">
+            <button
+              className="primary-btn"
+              onClick={() => navigate("/login")}
+            >
+              Start Learning Free
+            </button>
+
+            <button
+              className="secondary-btn"
+              onClick={() => navigate("/courses")}
+            >
+              Explore Courses
+            </button>
+          </div>
+
+          <div className="hero-stats">
+            <div>
+              <strong>50+</strong>
+              <span>Lessons</span>
+            </div>
+            <div>
+              <strong>20+</strong>
+              <span>Projects</span>
+            </div>
+            <div>
+              <strong>AI</strong>
+              <span>Tutor</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="hero-visual">
+          <div className="code-card">
+            <div className="code-header">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+
+            <pre>
+{`@RestController
+@RequestMapping("/api/ai")
+public class AiController {
+
+  @GetMapping("/learn")
+  public String learn() {
+    return "SpringVerse 🚀";
+  }
+}`}
+            </pre>
+          </div>
+
+          <div className="floating-card top-card">
+            ⚡ XP + Levels
+          </div>
+
+          <div className="floating-card bottom-card">
+            🤖 AI Tutor
+          </div>
+        </div>
+      </section>
+
+      {/* FEATURES */}
+      <section className="landing-features">
+        <div className="section-heading">
+          <span>Why SpringVerse?</span>
+          <h2>Everything you need to become backend + AI ready</h2>
+        </div>
+
+        <div className="feature-grid">
+          <div className="feature-card">
+            <div className="feature-icon">💻</div>
+            <h3>Hands-on Coding</h3>
+            <p>
+              Practice Java, Spring Boot, REST APIs, and backend concepts with
+              real coding challenges.
+            </p>
+          </div>
+
+          <div className="feature-card">
+            <div className="feature-icon">🤖</div>
+            <h3>AI Tutor Assistance</h3>
+            <p>
+              Get smart explanations, debugging help, and guided learning while
+              building projects.
+            </p>
+          </div>
+
+          <div className="feature-card">
+            <div className="feature-icon">⚡</div>
+            <h3>XP-Based Learning</h3>
+            <p>
+              Earn XP, unlock levels, complete quests, and track your progress
+              like a game.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="landing-cta">
+        <h2>Ready to build production-ready Spring Boot apps?</h2>
+        <p>Start your journey with SpringVerse today.</p>
+
+        <button onClick={() => navigate("/login")}>
+          Get Started Now
+        </button>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="landing-footer">
+        <p>© 2026 SpringVerse. All rights reserved.</p>
+      </footer>
+    </div>
+  );
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\pages\public\Login.jsx =====
+
+import { useState } from "react";
+import { useUser } from "../../features/auth/context/UserContext";
+import { useNavigate } from "react-router-dom";
+
+export default function Login() {
+  const { login } = useUser();
+  const navigate = useNavigate();
+
+  const [username, setUsername] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleLogin = async () => {
+    if (!username.trim()) return;
+
+    try {
+      setLoading(true);
+
+      await login(username, username);
+
+      navigate("/dashboard");
+    } catch (err) {
+      console.error(err);
+      alert("Login failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="login-page">
+
+      <div className="login-container">
+
+        {/* LEFT SIDE (Branding) */}
+        <div className="login-left">
+          <h1>🌿 SpringVerse</h1>
+          <p>
+            Learn, Code, and Grow with
+            Modern Backend + AI
+          </p>
+        </div>
+
+        {/* RIGHT SIDE (Form) */}
+        <div className="login-right">
+
+          <div className="login-card">
+
+            <h2>Welcome Back 👋</h2>
+
+            <p>Enter your username to continue</p>
+
+            <input
+              type="text"
+              placeholder="Username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+            />
+
+            <button
+              onClick={handleLogin}
+              disabled={loading}
+            >
+              {loading ? "Signing in..." : "Continue"}
+            </button>
+
+            <div className="login-footer">
+              <span>No account?</span>
+              <button
+                onClick={handleLogin}
+                className="link-btn"
+              >
+                Create one
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  );
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\services\apiClient.js =====
+
+import axios from "axios";
+
+const api = axios.create({
+  baseURL: "http://localhost:8087/api",
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+api.interceptors.request.use(
+  (config) => {
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    console.error("API Error:", error?.response || error.message);
+    return Promise.reject(error);
+  }
+);
+
+/* =========================
+   USER API
+========================= */
+
+export const registerOrGetUser = async (data) => {
+  const res = await api.post("/users/register", data);
+  return res.data;
+};
+
+export const getUserById = async (id) => {
+  const res = await api.get(`/users/${id}`);
+  return res.data;
+};
+
+export const getUserByUsername = async (username) => {
+  const res = await api.get(`/users/by-username/${username}`);
+  return res.data;
+};
+
+export const addXp = async (userId, amount) => {
+  const res = await api.post(`/users/${userId}/xp`, null, {
+    params: { amount },
+  });
+  return res.data;
+};
+
+export const incrementStreak = async (userId) => {
+  const res = await api.post(`/users/${userId}/streak`);
+  return res.data;
+};
+
+export const updateUser = async (id, data) => {
+  const res = await api.put(`/users/${id}`, data);
+  return res.data;
+};
+
+export const deleteUser = async (id) => {
+  const res = await api.delete(`/users/${id}`);
+  return res.data;
+};
+
+/* =========================
+   COURSE API
+========================= */
+
+export const getAllCourses = async (userLevel = 1) => {
+  const res = await api.get("/courses", {
+    params: { userLevel },
+  });
+  return res.data;
+};
+
+export const getCourseById = async (id, userLevel = 1) => {
+  const res = await api.get(`/courses/${id}`, {
+    params: { userLevel },
+  });
+  return res.data;
+};
+
+export const createCourse = async (course) => {
+  const res = await api.post("/courses", course);
+  return res.data;
+};
+
+export const updateCourse = async (id, course) => {
+  const res = await api.patch(`/courses/${id}`, course);
+  return res.data;
+};
+
+export const deleteCourse = async (id) => {
+  const res = await api.delete(`/courses/${id}`);
+  return res.data;
+};
+
+/* =========================
+   SECTION API
+========================= */
+
+export const getSections = async (courseId) => {
+  const res = await api.get(`/courses/${courseId}/sections`);
+  return res.data;
+};
+
+export const createSection = async (courseId, data) => {
+  const res = await api.post(`/courses/${courseId}/sections`, data);
+  return res.data;
+};
+
+export const updateSection = async (courseId, sectionId, data) => {
+  const res = await api.patch(
+    `/courses/${courseId}/sections/${sectionId}`,
+    data
+  );
+  return res.data;
+};
+
+export const deleteSection = async (courseId, sectionId) => {
+  const res = await api.delete(`/courses/${courseId}/sections/${sectionId}`);
+  return res.data;
+};
+
+/* =========================
+   LESSON API
+========================= */
+
+export const getLessons = async (sectionId) => {
+  const res = await api.get(`/sections/${sectionId}/lessons`);
+  return res.data;
+};
+
+export const getLessonById = async (sectionId, lessonId) => {
+  const res = await api.get(`/sections/${sectionId}/lessons/${lessonId}`);
+  return res.data;
+};
+
+export const createLesson = async (sectionId, data) => {
+  const res = await api.post(`/sections/${sectionId}/lessons`, data);
+  return res.data;
+};
+
+export const updateLesson = async (sectionId, lessonId, data) => {
+  const res = await api.patch(
+    `/sections/${sectionId}/lessons/${lessonId}`,
+    data
+  );
+  return res.data;
+};
+
+export const deleteLesson = async (sectionId, lessonId) => {
+  const res = await api.delete(`/sections/${sectionId}/lessons/${lessonId}`);
+  return res.data;
+};
+
+/* =========================
+   QUIZ API
+========================= */
+
+export const getQuizzes = async (lessonId) => {
+  const res = await api.get(`/lessons/${lessonId}/quizzes`);
+  return res.data;
+};
+
+export const createQuiz = async (lessonId, data) => {
+  const res = await api.post(`/lessons/${lessonId}/quizzes`, data);
+  return res.data;
+};
+
+export const checkAnswer = async (lessonId, data) => {
+  const res = await api.post(`/lessons/${lessonId}/quizzes/answer`, data);
+  return res.data;
+};
+
+/* =========================
+   PROGRESS API
+========================= */
+
+export const completeLesson = async (userId, lessonId) => {
+  const res = await api.post(
+    `/progress/users/${userId}/lessons/${lessonId}/complete`
+  );
+  return res.data;
+};
+
+export const getCourseProgress = async (userId, courseId) => {
+  const res = await api.get(`/progress/users/${userId}/courses/${courseId}`);
+  return res.data;
+};
+
+export const getCompletedLessons = async (userId) => {
+  const res = await api.get(`/progress/users/${userId}/completed-lessons`);
+  return res.data;
+};
+
+/* =========================
+   ROADMAP API
+========================= */
+
+export const getRoadmap = async (userId) => {
+  const res = await api.get("/roadmap", {
+    params: userId ? { userId } : {},
+  });
+
+  return res.data;
+};
+
+/* =========================
+   AI API
+========================= */
+
+export const askAI = async (message) => {
+  const res = await api.get("/ai", {
+    params: { message },
+  });
+
+  return res.data;
+};
+
+export const askAIChat = async (message) => {
+  const res = await api.post("/ai/chat", {
+    message,
+  });
+
+  return res.data;
+};
+
+export default api;
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\services\endpoints.js =====
+
+export const ENDPOINTS = {
+
+  // ✅ USER
+  USER: {
+    REGISTER: "/users/register",
+    GET_BY_ID: (id) => `/users/${id}`,
+    GET_BY_USERNAME: (username) => `/users/by-username/${username}`,
+    ADD_XP: (id) => `/users/${id}/xp`,
+    STREAK: (id) => `/users/${id}/streak`,
+  },
+
+  // ✅ COURSES
+  COURSES: {
+    GET_ALL: "/courses",
+    GET_BY_ID: (id) => `/courses/${id}`,
+    CREATE: "/courses",
+    UPDATE: (id) => `/courses/${id}`,
+    DELETE: (id) => `/courses/${id}`,
+  },
+
+  // ✅ SECTIONS
+  SECTIONS: {
+    GET_BY_COURSE: (courseId) => `/courses/${courseId}/sections`,
+  },
+
+  // ✅ LESSONS
+  LESSONS: {
+    GET_BY_SECTION: (sectionId) =>
+      `/sections/${sectionId}/lessons`,
+  },
+
+  // ✅ PROGRESS
+  PROGRESS: {
+    COMPLETE_LESSON: (userId, lessonId) =>
+      `/progress/users/${userId}/lessons/${lessonId}/complete`,
+
+    COURSE_PROGRESS: (userId, courseId) =>
+      `/progress/users/${userId}/courses/${courseId}`,
+  },
+
+  // ✅ ROADMAP
+  ROADMAP: {
+    GET: "/roadmap",
+  },
+
+  // ✅ AI
+  AI: {
+    CHAT: "/ai",
+  },
+
+};
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\styles\global.css =====
+
+/* =====================================================
+   SPRINGVERSE GLOBAL STYLES
+   Premium SaaS / EdTech UI Theme
+===================================================== */
+
+/* =========================
+   DESIGN TOKENS
+========================= */
+
+:root {
+  --bg: #f8fafc;
+  --bg-soft: #f1f5f9;
+  --surface: #ffffff;
+  --surface-soft: rgba(255, 255, 255, 0.82);
+
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --text-light: #94a3b8;
+
+  --primary: #4f46e5;
+  --primary-dark: #4338ca;
+  --secondary: #9333ea;
+
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+
+  --border: #e2e8f0;
+  --border-dark: #cbd5e1;
+
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --radius-xl: 30px;
+
+  --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.12);
+
+  --gradient-primary: linear-gradient(135deg, #4f46e5, #9333ea);
+  --gradient-soft:
+    radial-gradient(circle at top left, rgba(79, 70, 229, 0.14), transparent 30%),
+    radial-gradient(circle at bottom right, rgba(147, 51, 234, 0.14), transparent 30%),
+    linear-gradient(135deg, #f8fafc, #eef2ff);
+
+  --navbar-h: 64px;
+  --sidebar-w: 240px;
+
+  --transition: 0.25s ease;
+}
+
+/* =========================
+   BASE ELEMENTS
+========================= */
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+button {
+  border: none;
+  outline: none;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+input,
+textarea,
+select {
+  outline: none;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+/* =========================
+   COMMON BUTTONS
+========================= */
+
+.btn-primary,
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 13px 22px;
+  border-radius: var(--radius);
+
+  background: var(--gradient-primary);
+  color: #ffffff;
+
+  font-size: 14px;
+  font-weight: 800;
+
+  cursor: pointer;
+  box-shadow: 0 14px 30px rgba(79, 70, 229, 0.25);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.btn-primary:hover,
+.primary-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 38px rgba(79, 70, 229, 0.35);
+}
+
+.secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 13px 22px;
+  border-radius: var(--radius);
+
+  background: #ffffff;
+  color: var(--text);
+
+  border: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 800;
+
+  cursor: pointer;
+  transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+
+.secondary-btn:hover {
+  background: #f8fafc;
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-sm);
+}
+
+.link-btn {
+  background: transparent;
+  color: var(--primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* =========================
+   NAVBAR
+========================= */
+
+.navbar {
+  height: var(--navbar-h);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 0 24px;
+
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+
+  border-bottom: 1px solid var(--border);
+
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-left h2 {
+  cursor: pointer;
+  font-size: 20px;
+  font-weight: 850;
+  color: var(--text);
+  letter-spacing: -0.4px;
+  transition: color var(--transition);
+}
+
+.nav-left h2:hover {
+  color: var(--primary);
+}
+
+.nav-center {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.nav-center span {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 38px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+  background: var(--gradient-primary);
+  color: #ffffff;
+
+  font-weight: 900;
+  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.26);
+}
+
+.logout-btn {
+  padding: 8px 13px;
+
+  border-radius: 10px;
+  background: #fee2e2;
+  color: #b91c1c;
+
+  font-size: 13px;
+  font-weight: 800;
+
+  cursor: pointer;
+  transition: background var(--transition), transform var(--transition);
+}
+
+.logout-btn:hover {
+  background: #fecaca;
+  transform: translateY(-2px);
+}
+
+/* =========================
+   SIDEBAR
+========================= */
+
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+
+  background: #0f172a;
+  color: #ffffff;
+
+  padding: 18px 14px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 12px 14px;
+  border-radius: 14px;
+
+  color: #cbd5e1;
+  font-size: 14px;
+  font-weight: 750;
+
+  transition: background var(--transition), color var(--transition), transform var(--transition);
+}
+
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  transform: translateX(4px);
+}
+
+.nav-item.active {
+  background: var(--gradient-primary);
+  color: #ffffff;
+  box-shadow: 0 12px 28px rgba(79, 70, 229, 0.28);
+}
+
+/* =========================
+   LANDING PAGE
+========================= */
+
+.landing {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  background: var(--gradient-soft);
+  overflow: hidden;
+}
+
+.landing-nav {
+  height: 76px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 0 46px;
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--text);
+  letter-spacing: -0.4px;
+}
+
+.landing-hero {
+  flex: 1;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+  padding: 80px 20px 60px;
+}
+
+.landing-hero h1 {
+  max-width: 900px;
+
+  font-size: clamp(42px, 7vw, 84px);
+  line-height: 1.02;
+  letter-spacing: -3px;
+  font-weight: 950;
+
+  background: linear-gradient(135deg, #0f172a, #4f46e5, #9333ea);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  margin-bottom: 24px;
+}
+
+.landing-hero p {
+  max-width: 720px;
+
+  font-size: 18px;
+  line-height: 1.8;
+  color: var(--text-muted);
+
+  margin-bottom: 36px;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.landing-features {
+  max-width: 1100px;
+  width: 100%;
+
+  margin: 0 auto 80px;
+  padding: 0 24px;
+
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 22px;
+}
+
+.feature-card {
+  padding: 28px;
+
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-md);
+
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text);
+
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.feature-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-lg);
+}
+
+.landing-footer {
+  padding: 24px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* =========================
+   LOGIN PAGE
+========================= */
+
+.login-page {
+  min-height: 100vh;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px;
+  background: var(--gradient-soft);
+}
+
+.login-container {
+  width: 100%;
+  max-width: 980px;
+  min-height: 560px;
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  border-radius: 32px;
+  overflow: hidden;
+
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(20px);
+}
+
+.login-left {
+  padding: 56px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  background:
+    radial-gradient(circle at top left, rgba(255, 255, 255, 0.24), transparent 26%),
+    linear-gradient(135deg, #4f46e5, #9333ea);
+
+  color: #ffffff;
+}
+
+.login-left h1 {
+  font-size: 42px;
+  line-height: 1.1;
+  font-weight: 950;
+  letter-spacing: -1px;
+  margin-bottom: 20px;
+}
+
+.login-left p {
+  max-width: 360px;
+  font-size: 17px;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.login-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 360px;
+}
+
+.login-card h2 {
+  font-size: 30px;
+  font-weight: 900;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.login-card p {
+  color: var(--text-muted);
+  margin-bottom: 24px;
+}
+
+.login-card input {
+  width: 100%;
+
+  padding: 14px 16px;
+  border-radius: 14px;
+
+  border: 1px solid var(--border-dark);
+  background: #ffffff;
+
+  font-size: 14px;
+  color: var(--text);
+
+  margin-bottom: 16px;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.login-card input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+}
+
+.login-card > button:not(.link-btn) {
+  width: 100%;
+
+  padding: 14px 18px;
+  border-radius: 14px;
+
+  background: var(--gradient-primary);
+  color: #ffffff;
+
+  font-size: 15px;
+  font-weight: 900;
+
+  box-shadow: 0 14px 30px rgba(79, 70, 229, 0.25);
+  cursor: pointer;
+
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.login-card > button:not(.link-btn):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 38px rgba(79, 70, 229, 0.34);
+}
+
+.login-footer {
+  margin-top: 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* =========================
+   COURSE CARD
+========================= */
+
+.course-card {
+  position: relative;
+
+  min-height: 280px;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 18px;
+  border-radius: 24px;
+
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid var(--border);
+
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+
+  overflow: hidden;
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+
+.course-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(79, 70, 229, 0.25);
+}
+
+.course-card.locked {
+  opacity: 0.68;
+  cursor: not-allowed;
+}
+
+.course-card.locked:hover {
+  transform: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.course-thumb {
+  height: 130px;
+  border-radius: 18px;
+  overflow: hidden;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: linear-gradient(135deg, #eef2ff, #faf5ff);
+  margin-bottom: 18px;
+}
+
+.course-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.placeholder {
+  font-size: 44px;
+}
+
+.course-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.course-body h3 {
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--text);
+  line-height: 1.35;
+  margin-bottom: 10px;
+}
+
+.course-desc {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+  flex: 1;
+}
+
+.course-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.course-meta span {
+  font-size: 12px;
+  font-weight: 850;
+  color: var(--primary);
+  background: #eef2ff;
+  padding: 6px 10px;
+  border-radius: 999px;
+}
+
+.locked-overlay {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+
+  padding: 7px 10px;
+  border-radius: 999px;
+
+  background: rgba(15, 23, 42, 0.88);
+  color: #ffffff;
+
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* =========================
+   LEARNING SIDEBAR
+========================= */
+
+.learn-sidebar {
+  height: 100%;
+  width: 280px;
+
+  background: #ffffff;
+  border-right: 1px solid var(--border);
+
+  overflow-y: auto;
+  padding: 18px;
+}
+
+.learn-sidebar h3 {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 18px;
+}
+
+.section-block {
+  margin-bottom: 18px;
+}
+
+.section-block h4 {
+  font-size: 13px;
+  font-weight: 850;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.lesson-item {
+  padding: 10px 12px;
+  margin-bottom: 6px;
+
+  border-radius: 12px;
+
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition), transform var(--transition);
+}
+
+.lesson-item:hover {
+  background: #f1f5f9;
+  transform: translateX(3px);
+}
+
+.lesson-item.active {
+  background: var(--gradient-primary);
+  color: #ffffff;
+}
+
+/* =========================
+   LESSON VIEWER
+========================= */
+
+.lesson-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  height: 100%;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.lesson-viewer {
+  height: 100%;
+  overflow-y: auto;
+
+  padding: 38px;
+  background: #f8fafc;
+}
+
+.lesson-viewer h2 {
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: -0.7px;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.lesson-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.lesson-meta span {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.lesson-content {
+  padding: 26px;
+
+  border-radius: 24px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 24px;
+}
+
+.lesson-content pre {
+  white-space: pre-wrap;
+  font-family: inherit;
+  color: #334155;
+  line-height: 1.8;
+}
+
+.lesson-code {
+  padding: 22px;
+  border-radius: 20px;
+
+  background: #0f172a;
+  color: #e2e8f0;
+
+  overflow-x: auto;
+}
+
+.lesson-code pre {
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* =========================
+   PROGRESS BAR
+========================= */
+
+.progress-container {
+  margin: 14px 0;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 7px;
+
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 800;
+}
+
+.progress-bar {
+  height: 9px;
+  background: #e5e7eb;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--gradient-primary);
+  transition: width 0.4s ease;
+}
+
+/* =========================
+   AI TUTOR
+========================= */
+
+.ai-tutor {
+  width: 340px;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+
+  background: #ffffff;
+  border-left: 1px solid var(--border);
+}
+
+.ai-header {
+  padding: 18px;
+  border-bottom: 1px solid var(--border);
+
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--text);
+}
+
+.ai-chat {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chat-bubble {
+  max-width: 86%;
+  padding: 11px 13px;
+
+  border-radius: 16px;
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.chat-bubble.user {
+  align-self: flex-end;
+  background: var(--gradient-primary);
+  color: #ffffff;
+  border-bottom-right-radius: 5px;
+}
+
+.chat-bubble.ai {
+  align-self: flex-start;
+  background: #f1f5f9;
+  color: #334155;
+  border-bottom-left-radius: 5px;
+}
+
+.ai-input {
+  padding: 14px;
+  border-top: 1px solid var(--border);
+
+  display: flex;
+  gap: 8px;
+}
+
+.ai-input input {
+  flex: 1;
+
+  padding: 11px 12px;
+  border-radius: 12px;
+
+  border: 1px solid var(--border-dark);
+  font-size: 13px;
+}
+
+.ai-input input:focus {
+  border-color: var(--primary);
+}
+
+.ai-input button {
+  padding: 11px 14px;
+  border-radius: 12px;
+
+  background: var(--gradient-primary);
+  color: #ffffff;
+
+  font-size: 13px;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+/* =========================
+   XP BAR / XP CARD / XP TOAST
+========================= */
+
+.xp-bar,
+.xp-card {
+  padding: 22px;
+
+  border-radius: 24px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+
+  box-shadow: var(--shadow-sm);
+}
+
+.xp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--text);
+
+  margin-bottom: 10px;
+}
+
+.xp-progress {
+  height: 10px;
+  border-radius: 999px;
+  background: #e5e7eb;
+  overflow: hidden;
+}
+
+.xp-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #10b981, #4f46e5, #9333ea);
+  transition: width 0.45s ease;
+}
+
+.xp-footer,
+.xp-next {
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.xp-card {
+  text-align: center;
+}
+
+.xp-card h2 {
+  font-size: 20px;
+  font-weight: 900;
+  margin-bottom: 14px;
+}
+
+.xp-level {
+  font-size: 30px;
+  font-weight: 950;
+  color: var(--primary);
+}
+
+.xp-title {
+  color: var(--text-muted);
+  font-weight: 750;
+  margin-bottom: 12px;
+}
+
+.xp-points {
+  font-size: 18px;
+  font-weight: 900;
+  margin-bottom: 14px;
+}
+
+.xp-toast {
+  position: fixed;
+  bottom: 26px;
+  right: 26px;
+  z-index: 9999;
+
+  padding: 14px 20px;
+  border-radius: 16px;
+
+  background: #0f172a;
+  color: #ffffff;
+
+  font-size: 15px;
+  font-weight: 900;
+
+  box-shadow: var(--shadow-lg);
+  animation: xpToast 2s ease both;
+}
+
+@keyframes xpToast {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+
+  15% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  80% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+}
+
+/* =========================
+   FORM HELPERS
+========================= */
+
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 7px;
+
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 850;
+}
+
+/* =========================
+   RESPONSIVE COMPONENTS
+========================= */
+
+@media (max-width: 900px) {
+  .navbar {
+    padding: 0 16px;
+  }
+
+  .nav-center {
+    display: none;
+  }
+
+  .sidebar {
+    width: 100%;
+    flex-direction: row;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 12px;
+  }
+
+  .nav-item {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .login-container {
+    grid-template-columns: 1fr;
+  }
+
+  .login-left {
+    display: none;
+  }
+
+  .landing-nav {
+    padding: 0 22px;
+  }
+
+  .landing-hero h1 {
+    letter-spacing: -1.5px;
+  }
+}
+
+@media (max-width: 640px) {
+  .landing-hero {
+    padding-top: 50px;
+  }
+
+  .landing-hero p {
+    font-size: 15px;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+  }
+
+  .primary-btn,
+  .secondary-btn {
+    width: 100%;
+    max-width: 300px;
+  }
+
+  .login-right {
+    padding: 30px 22px;
+  }
+
+  .lesson-viewer {
+    padding: 22px;
+  }
+
+  .lesson-viewer h2 {
+    font-size: 24px;
+  }
+
+  .ai-tutor {
+    display: none;
+  }
+}
+
+.workspace-loading,
+.workspace-error {
+  padding: 2rem;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.lesson-main-panel {
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  background: #f8fafc;
+}
+
+.workspace-progress {
+  padding: 18px 38px 0;
+}
+
+.sidebar-empty,
+.lesson-empty-small {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lesson-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lesson-status {
+  flex-shrink: 0;
+}
+
+.lesson-title {
+  line-height: 1.4;
+}
+
+.lesson-empty {
+  height: calc(100% - 70px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.lesson-empty p {
+  max-width: 520px;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.lesson-code-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  color: #cbd5e1;
+}
+
+.lesson-actions {
+  margin-top: 24px;
+}
+
+.ai-placeholder {
+  padding: 14px;
+  border-radius: 16px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+  font-weight: 700;
+}
+
+
+
+.premium-content pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: Inter, system-ui, sans-serif;
+  color: #334155;
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+.premium-code {
+  border-radius: 26px;
+  background: #0f172a;
+  color: #e2e8f0;
+  box-shadow: 0 22px 55px rgba(15, 23, 42, 0.22);
+  margin-bottom: 28px;
+  overflow: hidden;
+  padding: 0;
+}
+
+.lesson-code-header {
+  height: 48px;
+  padding: 0 18px;
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lesson-code-header > div {
+  display: flex;
+  gap: 8px;
+}
+
+.code-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+}
+
+.code-dot.red {
+  background: #ef4444;
+}
+
+.code-dot.yellow {
+  background: #f59e0b;
+}
+
+.code-dot.green {
+  background: #22c55e;
+}
+
+.lesson-code-header strong {
+  color: #cbd5e1;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+
+.premium-code pre {
+  margin: 0;
+  padding: 24px;
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 14px;
+  line-height: 1.8;
+  overflow-x: auto;
+}
+
+.lesson-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 30px;
+  padding-bottom: 30px;
+}
+
+.complete-btn {
+  min-width: 220px;
+  min-height: 48px;
+  border-radius: 16px;
+}
+
+/* =========================
+   QUIZ CARD CLEANUP
+========================= */
+
+.quiz-section {
+  margin-top: 30px !important;
+}
+
+.quiz-section h3 {
+  font-size: 22px;
+  font-weight: 950;
+  color: var(--text);
+}
+
+.quiz-card {
+  border-radius: 26px !important;
+  box-shadow: 0 16px 42px rgba(15, 23, 42, 0.07) !important;
+}
+
+/* =========================
+   AI TUTOR PANEL
+========================= */
+
+.ai-tutor {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: rgba(255, 255, 255, 0.94);
+  border-left: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.ai-header {
+  padding: 22px;
+  border-bottom: 1px solid var(--border);
+  background: white;
+}
+
+.ai-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 950;
+  color: var(--text);
+}
+
+.ai-header p {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.ai-chat {
+  flex: 1;
+  overflow-y: auto;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background:
+    radial-gradient(circle at top, rgba(79, 70, 229, 0.045), transparent 30%),
+    #ffffff;
+}
+
+.ai-welcome {
+  padding: 22px;
+  border-radius: 24px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+.ai-welcome-icon {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 12px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: #eef2ff;
+  color: var(--primary);
+  font-size: 22px;
+}
+
+.ai-welcome h4 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 950;
+  color: var(--text);
+}
+
+.ai-welcome p {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  font-weight: 650;
+}
+
+.chat-bubble {
+  max-width: 88%;
+  padding: 13px 15px;
+  border-radius: 18px;
+  font-size: 13px;
+  line-height: 1.65;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+}
+
+.chat-bubble.user {
+  align-self: flex-end;
+  color: white;
+  background: linear-gradient(135deg, #4f46e5, #9333ea);
+  border-bottom-right-radius: 6px;
+}
+
+.chat-bubble.ai {
+  align-self: flex-start;
+  color: #334155;
+  background: #f1f5f9;
+  border-bottom-left-radius: 6px;
+}
+
+.chat-bubble.typing {
+  color: var(--primary);
+  font-weight: 850;
+}
+
+.ai-input {
+  padding: 16px;
+  border-top: 1px solid var(--border);
+  background: white;
+  display: flex;
+  gap: 10px;
+}
+
+.ai-input input {
+  flex: 1;
+  padding: 13px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--border-dark);
+  background: #f8fafc;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.ai-input input:focus {
+  background: white;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.11);
+}
+
+.ai-input button {
+  padding: 0 16px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #4f46e5, #9333ea);
+  color: white;
+  font-size: 13px;
+  font-weight: 950;
+  cursor: pointer;
+}
+
+.ai-input button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* =========================
+   EMPTY / LOADING
+========================= */
+
+.workspace-loading {
+  height: calc(100vh - var(--navbar-h));
+  display: grid;
+  place-items: center;
+  background: #f8fafc;
+}
+
+.loader-card {
+  padding: 30px;
+  border-radius: 24px;
+  background: white;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  text-align: center;
+}
+
+.loader-spinner {
+  width: 36px;
+  height: 36px;
+  margin: 0 auto 14px;
+  border-radius: 999px;
+  border: 4px solid #e5e7eb;
+  border-top-color: var(--primary);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.lesson-empty {
+  min-height: 70vh;
+  display: grid;
+  place-items: center;
+}
+
+.lesson-empty-card {
+  max-width: 420px;
+  padding: 38px;
+  border-radius: 30px;
+  background: white;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  text-align: center;
+}
+
+.empty-icon {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 24px;
+  background: #eef2ff;
+  font-size: 32px;
+}
+
+.lesson-empty-card h2 {
+  font-size: 26px;
+  font-weight: 950;
+  margin-bottom: 10px;
+}
+
+.lesson-empty-card p {
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 1200px) {
+  .learning-workspace {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+
+  .ai-tutor {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .learning-workspace {
+    height: auto;
+    min-height: calc(100vh - var(--navbar-h));
+    grid-template-columns: 1fr;
+  }
+
+  .learn-sidebar {
+    max-height: 340px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .learning-main {
+    padding: 24px 18px 40px;
+  }
+
+  .lesson-hero {
+    flex-direction: column;
+  }
+}
+
+.learning-workspace {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr) 360px;
+  background:
+    radial-gradient(circle at top left, rgba(79, 70, 229, 0.06), transparent 28%),
+    linear-gradient(180deg, #ffffff, #f8fafc);
+  overflow: hidden;
+}
+
+/* =========================
+   LEFT COURSE CONTENT
+========================= */
+
+.learn-sidebar {
+  height: 100%;
+  width: 100%;
+  padding: 26px 22px;
+  background: rgba(255, 255, 255, 0.9);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+}
+
+.learn-sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.learn-sidebar-header > span {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: #eef2ff;
+  color: var(--primary);
+  font-size: 20px;
+}
+
+.learn-sidebar-header h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 950;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text);
+}
+
+.learn-sidebar-header p {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.section-block {
+  margin-bottom: 28px;
+}
+
+.section-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.section-title-row h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 900;
+  color: #64748b;
+}
+
+.section-title-row span {
+  min-width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.lesson-item {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 13px;
+  margin-bottom: 8px;
+  border-radius: 16px;
+  background: transparent;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 850;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.22s ease,
+    background 0.22s ease,
+    color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.lesson-item:hover {
+  background: #f8fafc;
+  transform: translateX(4px);
+}
+
+.lesson-item.active {
+  color: white;
+  background: linear-gradient(135deg, #4f46e5, #9333ea);
+  box-shadow: 0 16px 34px rgba(79, 70, 229, 0.28);
+}
+
+.lesson-item.completed:not(.active) {
+  color: #0f766e;
+}
+
+.lesson-icon {
+  width: 23px;
+  height: 23px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #e0f2fe;
+  color: #0284c7;
+  font-size: 12px;
+  font-weight: 950;
+}
+
+.lesson-item.completed .lesson-icon {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.lesson-item.active .lesson-icon {
+  background: rgba(255, 255, 255, 0.22);
+  color: white;
+}
+
+.lesson-name {
+  line-height: 1.35;
+}
+
+/* =========================
+   MAIN LEARNING PANEL
+========================= */
+
+.learning-main {
+  height: 100%;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 28px 44px 48px;
+  background:
+    radial-gradient(circle at top right, rgba(147, 51, 234, 0.05), transparent 30%),
+    #f8fafc;
+}
+
+.learning-progress-card {
+  max-width: 980px;
+  margin: 0 auto 28px;
+  padding: 22px 24px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.06);
+  backdrop-filter: blur(16px);
+}
+
+.progress-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.progress-card-header h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 950;
+  color: var(--text);
+}
+
+.progress-card-header p {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.progress-card-header strong {
+  font-size: 22px;
+  font-weight: 950;
+  color: var(--primary);
+}
+
+.progress-container {
+  margin: 0;
+}
+
+.progress-bar {
+  height: 11px;
+  background: #e5e7eb;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4f46e5, #9333ea, #06b6d4);
+  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.28);
+}
+
+/* =========================
+   LESSON CONTENT
+========================= */
+
+.lesson-viewer {
+  max-width: 980px;
+  height: auto;
+  min-height: 70vh;
+  margin: 0 auto;
+  padding: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.lesson-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 22px;
+  margin-bottom: 18px;
+}
+
+.lesson-kicker {
+  display: inline-flex;
+  margin-bottom: 10px;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 950;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+
+.lesson-hero h1 {
+  margin: 0;
+  font-size: clamp(34px, 4vw, 54px);
+  line-height: 1.02;
+  letter-spacing: -1.8px;
+  font-weight: 950;
+  color: var(--text);
+}
+
+.completed-pill {
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 13px;
+  font-weight: 950;
+}
+
+.lesson-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.lesson-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #4f46e5;
+  font-size: 12px;
+  font-weight: 950;
+}
+
+.premium-content {
+  padding: 34px;
+  border-radius: 30px;
+  background: white;
+}
+
+.workspace {
+  width: 100%;
+  height: calc(100vh - 64px);
+  display: grid;
+  grid-template-columns: 280px 1fr 340px;
+  background: #f8fafc;
+  overflow: hidden;
+}
+
+
+===== C:\Users\2927752\Desktop\Project_folders\springverse\springverse-frontend\src\styles\layout.css =====
+
+/* =========================
+   PUBLIC LAYOUT
+   Used for Landing + Login
+========================= */
+
+.public-layout {
+  width: 100%;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(79, 70, 229, 0.14), transparent 30%),
+    radial-gradient(circle at bottom right, rgba(147, 51, 234, 0.14), transparent 30%),
+    linear-gradient(135deg, #f8fafc, #eef2ff);
+}
+
+.public-container {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* =========================
+   APP LAYOUT
+   Used after login
+========================= */
+
+.app-layout {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f8fafc;
+}
+
+/* Body below navbar */
+.app-body {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  min-height: calc(100vh - 64px);
+}
+
+/* Main page area */
+.app-content {
+  flex: 1;
+  width: calc(100% - 240px);
+  min-height: calc(100vh - 64px);
+  padding: 28px;
+  background:
+    radial-gradient(circle at top right, rgba(79, 70, 229, 0.06), transparent 28%),
+    linear-gradient(180deg, #ffffff, #f8fafc);
+  overflow-y: auto;
+}
+
+/* =========================
+   COMMON PAGE CONTAINER
+========================= */
+
+.page {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.page-header {
+  margin-bottom: 28px;
+}
+
+.page-header h1 {
+  font-size: 32px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.7px;
+}
+
+.page-header p {
+  margin-top: 8px;
+  font-size: 15px;
+  color: #64748b;
+}
+
+/* =========================
+   DASHBOARD LAYOUT
+========================= */
+
+.dashboard-page {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.dashboard-page h1 {
+  font-size: 34px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 24px;
+}
+
+.dashboard-actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+
+.dashboard-actions button {
+  padding: 14px 22px;
+  border-radius: 14px;
+  border: none;
+  background: linear-gradient(135deg, #4f46e5, #9333ea);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgba(79, 70, 229, 0.24);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.dashboard-actions button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 36px rgba(79, 70, 229, 0.34);
+}
+
+/* =========================
+   COURSES LAYOUT
+========================= */
+
+.courses-page {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.courses-page h1 {
+  font-size: 34px;
+  font-weight: 850;
+  color: #0f172a;
+  margin-bottom: 26px;
+}
+
+.course-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 24px;
+}
+
+/* =========================
+   COURSE DETAILS LAYOUT
+========================= */
+
+.course-details {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(18px);
+}
+
+.course-details h1 {
+  font-size: 38px;
+  font-weight: 850;
+  color: #0f172a;
+  letter-spacing: -1px;
+  margin-bottom: 16px;
+}
+
+.course-details p {
+  font-size: 16px;
+  line-height: 1.8;
+  color: #64748b;
+  margin-bottom: 24px;
+}
+
+.course-meta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+.course-meta span {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #4f46e5;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.course-details button {
+  padding: 14px 24px;
+  border-radius: 14px;
+  border: none;
+  background: linear-gradient(135deg, #4f46e5, #9333ea);
+  color: white;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgba(79, 70, 229, 0.24);
+}
+
+/* =========================
+   LEARNING WORKSPACE LAYOUT
+========================= */
+
+.workspace {
+  width: 100%;
+  height: calc(100vh - 64px);
+  display: grid;
+  grid-template-columns: 280px 1fr 340px;
+  background: #f8fafc;
+  overflow: hidden;
+}
+
+/* =========================
+   CREATE COURSE LAYOUT
+========================= */
+
+.create-course-page {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 34px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+}
+
+.create-course-page h1 {
+  font-size: 30px;
+  font-weight: 850;
+  color: #0f172a;
+  margin-bottom: 24px;
+}
+
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.create-course-page input,
+.create-course-page textarea,
+.create-course-page select {
+  width: 100%;
+  padding: 13px 15px;
+  border-radius: 14px;
+  border: 1px solid #cbd5e1;
+  outline: none;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.create-course-page textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+.create-course-page input:focus,
+.create-course-page textarea:focus,
+.create-course-page select:focus {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+}
+
+.create-course-page button {
+  width: 100%;
+  margin-top: 10px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: none;
+  background: linear-gradient(135deg, #4f46e5, #9333ea);
+  color: white;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 14px 30px rgba(79, 70, 229, 0.25);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.create-course-page button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 38px rgba(79, 70, 229, 0.34);
+}
+
+.create-course-page button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =========================
+   ROADMAP LAYOUT
+========================= */
+
+.roadmap-page {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.roadmap-page h1 {
+  font-size: 34px;
+  font-weight: 850;
+  color: #0f172a;
+  margin-bottom: 10px;
+}
+
+.roadmap-page > p {
+  color: #64748b;
+  margin-bottom: 28px;
+}
+
+.roadmap-tracks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 22px;
+}
+
+.track-card {
+  padding: 22px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+}
+
+.track-card h3 {
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 16px;
+}
+
+.course-row {
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 1100px) {
+  .workspace {
+    grid-template-columns: 250px 1fr;
+  }
+
+  .ai-tutor {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .app-body {
+    flex-direction: column;
+  }
+
+  .app-content {
+    width: 100%;
+    min-height: auto;
+    padding: 20px;
+  }
+
+  .sidebar {
+    width: 100%;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .workspace {
+    height: auto;
+    min-height: calc(100vh - 64px);
+    grid-template-columns: 1fr;
+  }
+
+  .learn-sidebar {
+    width: 100%;
+    max-height: 300px;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-content {
+    padding: 16px;
+  }
+
+  .dashboard-page h1,
+  .courses-page h1,
+  .roadmap-page h1 {
+    font-size: 26px;
+  }
+
+  .course-details,
+  .create-course-page {
+    padding: 24px;
+    border-radius: 22px;
+  }
+
+  .course-details h1 {
+    font-size: 28px;
+  }
+
+  .dashboard-actions {
+    flex-direction: column;
+  }
+
+  .dashboard-actions button {
+    width: 100%;
+  }
+}
+
+/* =========================
+   LEARNING PAGE WITHOUT APP SIDEBAR
+========================= */
+
+.learning-body {
+  display: block;
+  min-height: calc(100vh - 64px);
+}
+
+.learning-content {
+  width: 100%;
+  min-height: calc(100vh - 64px);
+  padding: 0;
+  background: #f8fafc;
+  overflow: hidden;
+}
+
+.learning-page-shell {
+  width: 100%;
+  height: calc(100vh - 64px);
+  display: flex;
+  flex-direction: column;
+  background: #f8fafc;
+}
+
+.learning-back-btn {
+  width: fit-content;
+  margin: 16px 0 12px 24px;
+  padding: 10px 16px;
+
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+
+  background: #ffffff;
+  color: #0f172a;
+
+  font-size: 14px;
+  font-weight: 800;
+
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+  transition: 0.25s ease;
+}
+
+.learning-back-btn:hover {
+  transform: translateY(-2px);
+  background: #f8fafc;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.1);
+}

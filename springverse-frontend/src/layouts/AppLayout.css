@@ -1,0 +1,143 @@
+/* ============================================
+   APP LAYOUT - PROFESSIONAL
+   ============================================ */
+
+.app-layout-enhanced {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--gray-50);
+}
+
+/* Body Container */
+.app-body-enhanced {
+  display: flex;
+  flex: 1;
+  margin-top: 72px;
+  min-height: calc(100vh - 72px);
+}
+
+.app-body-enhanced.learning-mode {
+  margin-top: 72px;
+}
+
+/* Main Content Area */
+.app-main {
+  flex: 1;
+  margin-left: 280px;
+  padding: 32px;
+  background: 
+    radial-gradient(ellipse at top right, rgba(99, 102, 241, 0.04), transparent 50%),
+    linear-gradient(180deg, #ffffff 0%, var(--gray-50) 100%);
+  min-height: calc(100vh - 72px);
+  overflow-y: auto;
+  position: relative;
+}
+
+.app-main.learning-main {
+  margin-left: 0;
+  padding: 0;
+  background: var(--gray-50);
+}
+
+/* Subtle Pattern Overlay */
+.app-main::before {
+  content: '';
+  position: fixed;
+  top: 72px;
+  left: 280px;
+  right: 0;
+  height: 200px;
+  background: 
+    linear-gradient(180deg, rgba(99, 102, 241, 0.02), transparent),
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 10px,
+      rgba(99, 102, 241, 0.01) 10px,
+      rgba(99, 102, 241, 0.01) 20px
+    );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app-main > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Scrollbar Styling */
+.app-main::-webkit-scrollbar {
+  width: 10px;
+}
+
+.app-main::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.app-main::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
+  border-radius: 5px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.app-main::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.5);
+  background-clip: padding-box;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
+
+@media (max-width: 1024px) {
+  .app-main {
+    margin-left: 240px;
+  }
+
+  .app-main::before {
+    left: 240px;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-body-enhanced {
+    flex-direction: column;
+  }
+
+  .app-main {
+    margin-left: 0;
+    margin-top: 0;
+    padding: 24px 20px;
+  }
+
+  .app-main::before {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-main {
+    padding: 20px 16px;
+  }
+}
+
+/* ============================================
+   PAGE TRANSITIONS
+   ============================================ */
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app-main > div {
+  animation: pageEnter 0.4s ease-out;
+}

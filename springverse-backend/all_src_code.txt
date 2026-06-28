@@ -1,0 +1,2823 @@
+package com.springverse.springverse_backend;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class SpringverseBackendApplicationTests {
+
+	@Test
+	void contextLoads() {
+	}
+
+}
+INSERT INTO courses
+(title, description, thumbnail, level)
+VALUES
+    (
+        'Spring Boot Fundamentals',
+        'Learn Spring Boot from scratch',
+        '',
+        'Beginner'
+    );
+
+INSERT INTO sections
+(title, order_no, course_id)
+VALUES
+    ('Introduction',1,1),
+    ('Spring Core',2,1),
+    ('Dependency Injection',3,1);
+
+INSERT INTO lessons
+(title, markdown_content, example_code, order_no, section_id)
+VALUES
+    (
+        'What is Spring?',
+        '# Spring Framework',
+        'System.out.println("Hello");',
+        1,
+        1
+    );spring.application.name=springverse-backend
+
+spring.datasource.url=jdbc:postgresql://localhost:3456/springverse
+spring.datasource.username=keycloak
+spring.datasource.password=secret
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+
+server.port=8087
+server.address=0.0.0.0
+
+logging.level.com.springverse=DEBUG
+
+# Disable old data.sql because DataSeeder handles demo content
+spring.sql.init.mode=neverpackage com.springverse.springverse_backend.achievement.repository;
+
+import com.springverse.springverse_backend.achievement.entity.UserAchievement;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+import java.util.List;
+import java.util.Set;
+
+public interface UserAchievementRepository extends JpaRepository<UserAchievement, Long> {
+
+    List<UserAchievement> findByUserId(Long userId);
+
+    boolean existsByUserIdAndAchievementId(Long userId, Integer achievementId);
+
+    @Query("SELECT ua.achievementId FROM UserAchievement ua WHERE ua.user.id = :userId")
+    Set<Integer> findUnlockedIdsByUserId(Long userId);
+}package com.springverse.springverse_backend.achievement.entity;
+
+import com.springverse.springverse_backend.user.entity.User;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.LocalDateTime;
+
+/**
+ * Records which achievements a user has unlocked.
+ */
+@Entity
+@Table(
+        name = "user_achievements",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "achievement_id"})
+)
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class UserAchievement {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    /** Matches the id field in the frontend achievements.js array */
+    @Column(nullable = false)
+    private Integer achievementId;
+
+    @Builder.Default
+    private LocalDateTime unlockedAt = LocalDateTime.now();
+}package com.springverse.springverse_backend.achievement.dto;
+
+import lombok.Builder;
+import lombok.Data;
+
+import java.util.List;
+import java.util.Set;
+
+@Data
+@Builder
+public class AchievementResponse {
+    private Set<Integer> unlockedIds;
+    private List<NewlyUnlocked> newlyUnlocked;
+
+    @Data
+    @Builder
+    public static class NewlyUnlocked {
+        private int id;
+        private String title;
+        private String icon;
+        private int xpReward;
+    }
+}package com.springverse.springverse_backend.achievement.controller;
+
+import com.springverse.springverse_backend.achievement.dto.AchievementResponse;
+import com.springverse.springverse_backend.achievement.service.AchievementService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/achievements")
+@RequiredArgsConstructor
+public class AchievementController {
+
+    private final AchievementService achievementService;
+
+    /**
+     * GET /api/achievements/{userId}
+     * Returns all unlocked achievement IDs for the user.
+     */
+    @GetMapping("/{userId}")
+    public AchievementResponse getUserAchievements(@PathVariable Long userId) {
+        return achievementService.getUserAchievements(userId);
+    }
+
+    /**
+     * POST /api/achievements/check/{userId}
+     * Checks and unlocks any newly earned achievements.
+     * Call this after lesson completion or quiz submission.
+     */
+    @PostMapping("/check/{userId}")
+    public AchievementResponse checkAndUnlock(@PathVariable Long userId) {
+        return achievementService.checkAndUnlock(userId);
+    }
+}package com.springverse.springverse_backend.achievement.service;
+
+import com.springverse.springverse_backend.achievement.dto.AchievementResponse;
+import com.springverse.springverse_backend.achievement.entity.UserAchievement;
+import com.springverse.springverse_backend.achievement.repository.UserAchievementRepository;
+import com.springverse.springverse_backend.progress.repository.UserLessonProgressRepository;
+import com.springverse.springverse_backend.user.entity.User;
+import com.springverse.springverse_backend.user.entity.XpLevelConfig;
+import com.springverse.springverse_backend.user.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+@Service
+@RequiredArgsConstructor
+public class AchievementService {
+
+    private final UserAchievementRepository achievementRepository;
+    private final UserRepository userRepository;
+    private final UserLessonProgressRepository progressRepository;
+
+    /**
+     * Returns all unlocked achievement IDs for a user.
+     */
+    public AchievementResponse getUserAchievements(Long userId) {
+        return AchievementResponse.builder()
+                .unlockedIds(achievementRepository.findUnlockedIdsByUserId(userId))
+                .newlyUnlocked(List.of())
+                .build();
+    }
+
+    /**
+     * Called after lesson/quiz completion to check and unlock any new achievements.
+     * Returns list of newly unlocked achievements so the frontend can show a toast.
+     */
+    @Transactional
+    public AchievementResponse checkAndUnlock(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found: " + userId));
+
+        Set<Integer> alreadyUnlocked = achievementRepository.findUnlockedIdsByUserId(userId);
+        List<AchievementResponse.NewlyUnlocked> newlyUnlocked = new ArrayList<>();
+
+        long totalLessonsCompleted = progressRepository.findByUserId(userId).size();
+        int level = user.getCurrentLevel() != null ? user.getCurrentLevel() : 1;
+
+        // ID 1: First Step — complete first lesson
+        tryUnlock(1, "First Step", "🏁", 50,
+                totalLessonsCompleted >= 1, userId, alreadyUnlocked, newlyUnlocked);
+
+        // ID 2: Java Rookie — complete 5 lessons
+        tryUnlock(2, "Java Rookie", "☕", 100,
+                totalLessonsCompleted >= 5, userId, alreadyUnlocked, newlyUnlocked);
+
+        // ID 4: Spring Initiate — reach Level 2
+        tryUnlock(4, "Spring Initiate", "🌱", 150,
+                level >= 2, userId, alreadyUnlocked, newlyUnlocked);
+
+        // ID 5: Boot Craftsman — reach Level 3
+        tryUnlock(5, "Boot Craftsman", "🚀", 200,
+                level >= 3, userId, alreadyUnlocked, newlyUnlocked);
+
+        // ID 6: Data Explorer — reach Level 4
+        tryUnlock(6, "Data Explorer", "🗄️", 250,
+                level >= 4, userId, alreadyUnlocked, newlyUnlocked);
+
+        // ID 7: AI Explorer — reach Level 5
+        tryUnlock(7, "AI Explorer", "🤖", 300,
+                level >= 5, userId, alreadyUnlocked, newlyUnlocked);
+
+        // ID 8: Agent Builder — reach Level 6
+        tryUnlock(8, "Agent Builder", "🧠", 350,
+                level >= 6, userId, alreadyUnlocked, newlyUnlocked);
+
+        // ID 9: Consistent Learner — 3-day streak
+        int streak = user.getStreakDays() != null ? user.getStreakDays() : 0;
+        tryUnlock(9, "Consistent Learner", "🔥", 60,
+                streak >= 3, userId, alreadyUnlocked, newlyUnlocked);
+
+        // ID 10: Focused Mind — 7-day streak
+        tryUnlock(10, "Focused Mind", "⚡", 120,
+                streak >= 7, userId, alreadyUnlocked, newlyUnlocked);
+
+        // Award XP for each newly unlocked achievement
+        if (!newlyUnlocked.isEmpty()) {
+            int bonusXp = newlyUnlocked.stream().mapToInt(AchievementResponse.NewlyUnlocked::getXpReward).sum();
+            int newTotalXp = (user.getTotalXp() != null ? user.getTotalXp() : 0) + bonusXp;
+            user.setTotalXp(newTotalXp);
+            user.setCurrentLevel(XpLevelConfig.getLevelForXp(newTotalXp));
+            userRepository.save(user);
+        }
+
+        return AchievementResponse.builder()
+                .unlockedIds(achievementRepository.findUnlockedIdsByUserId(userId))
+                .newlyUnlocked(newlyUnlocked)
+                .build();
+    }
+
+    private void tryUnlock(int id, String title, String icon, int xpReward,
+                           boolean condition, Long userId,
+                           Set<Integer> alreadyUnlocked,
+                           List<AchievementResponse.NewlyUnlocked> newlyUnlocked) {
+        if (condition && !alreadyUnlocked.contains(id)) {
+            achievementRepository.save(
+                    UserAchievement.builder()
+                            .user(userRepository.getReferenceById(userId))
+                            .achievementId(id)
+                            .build()
+            );
+            alreadyUnlocked.add(id);
+            newlyUnlocked.add(AchievementResponse.NewlyUnlocked.builder()
+                    .id(id).title(title).icon(icon).xpReward(xpReward).build());
+        }
+    }
+}package com.springverse.springverse_backend.leaderboard.dto;
+
+import lombok.Builder;
+import lombok.Data;
+
+import java.util.List;
+
+@Data
+@Builder
+public class LeaderboardResponse {
+    private List<LeaderboardEntry> entries;
+    private int currentUserRank;
+    private int totalUsers;
+}package com.springverse.springverse_backend.leaderboard.dto;
+
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+@Builder
+public class LeaderboardEntry {
+    private int rank;
+    private Long userId;
+    private String username;
+    private String displayName;
+    private String avatarUrl;
+    private int totalXp;
+    private int currentLevel;
+    private String currentLevelTitle;
+    private int streakDays;
+    private boolean isCurrentUser;
+}package com.springverse.springverse_backend.leaderboard.controller;
+
+import com.springverse.springverse_backend.leaderboard.dto.LeaderboardResponse;
+import com.springverse.springverse_backend.leaderboard.service.LeaderboardService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/leaderboard")
+@RequiredArgsConstructor
+public class LeaderboardController {
+
+    private final LeaderboardService leaderboardService;
+    @GetMapping
+    public LeaderboardResponse getLeaderboard(
+            @RequestParam(required = false) Long userId,
+            @RequestParam(defaultValue = "10") int limit
+    ) {
+        return leaderboardService.getLeaderboard(userId, limit);
+    }
+}package com.springverse.springverse_backend.leaderboard.service;
+
+import com.springverse.springverse_backend.leaderboard.dto.LeaderboardEntry;
+import com.springverse.springverse_backend.leaderboard.dto.LeaderboardResponse;
+import com.springverse.springverse_backend.user.entity.User;
+import com.springverse.springverse_backend.user.entity.XpLevelConfig;
+import com.springverse.springverse_backend.user.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+
+@Service
+@RequiredArgsConstructor
+public class LeaderboardService {
+
+    private final UserRepository userRepository;
+
+    public LeaderboardResponse getLeaderboard(Long currentUserId, int limit) {
+        // Fetch all users sorted by XP descending
+        List<User> allUsers = userRepository.findAll()
+                .stream()
+                .sorted((a, b) -> Integer.compare(
+                        b.getTotalXp() != null ? b.getTotalXp() : 0,
+                        a.getTotalXp() != null ? a.getTotalXp() : 0))
+                .toList();
+
+        AtomicInteger rankCounter = new AtomicInteger(1);
+        int currentUserRank = 1;
+
+        // Find current user rank
+        for (int i = 0; i < allUsers.size(); i++) {
+            if (allUsers.get(i).getId().equals(currentUserId)) {
+                currentUserRank = i + 1;
+                break;
+            }
+        }
+
+        final int finalCurrentUserRank = currentUserRank;
+
+        List<LeaderboardEntry> entries = allUsers.stream()
+                .limit(limit)
+                .map(user -> {
+                    int xp = user.getTotalXp() != null ? user.getTotalXp() : 0;
+                    int level = user.getCurrentLevel() != null ? user.getCurrentLevel() : 1;
+                    return LeaderboardEntry.builder()
+                            .rank(rankCounter.getAndIncrement())
+                            .userId(user.getId())
+                            .username(user.getUsername())
+                            .displayName(user.getDisplayName() != null ? user.getDisplayName() : user.getUsername())
+                            .avatarUrl(user.getAvatarUrl())
+                            .totalXp(xp)
+                            .currentLevel(level)
+                            .currentLevelTitle(XpLevelConfig.getTitleForLevel(level))
+                            .streakDays(user.getStreakDays() != null ? user.getStreakDays() : 0)
+                            .isCurrentUser(user.getId().equals(currentUserId))
+                            .build();
+                })
+                .toList();
+
+        return LeaderboardResponse.builder()
+                .entries(entries)
+                .currentUserRank(finalCurrentUserRank)
+                .totalUsers(allUsers.size())
+                .build();
+    }
+}package com.springverse.springverse_backend.lesson.repository;
+
+import com.springverse.springverse_backend.lesson.entity.Lesson;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface LessonRepository extends JpaRepository<Lesson, Long> {
+    List<Lesson> findBySectionIdOrderByOrderNo(Long sectionId);
+}package com.springverse.springverse_backend.lesson.entity;
+
+import com.springverse.springverse_backend.section.entity.Section;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Entity
+@Table(name = "lessons")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Lesson {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String title;
+
+    /**
+     * Type: THEORY | CODE | QUIZ | CHALLENGE
+     */
+    private String type;
+
+    @Column(columnDefinition = "TEXT")
+    private String markdownContent;
+
+    @Column(columnDefinition = "TEXT")
+    private String exampleCode;
+
+    /** The language for syntax highlighting: java, xml, yaml, json */
+    private String codeLanguage;
+
+    /** XP awarded when this lesson is completed */
+    @Builder.Default
+    private Integer xpReward = 50;
+
+    private Integer orderNo;
+
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    @Builder.Default
+    private Boolean isFree = false;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "section_id")
+    private Section section;
+}package com.springverse.springverse_backend.lesson.dto;
+
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+@Builder
+public class LessonResponse {
+
+    private Long id;
+
+    private String title;
+
+    private String type;
+
+    private String markdownContent;
+
+    private String exampleCode;
+
+    private String codeLanguage;
+
+    private Integer xpReward;
+
+    private Integer orderNo;
+
+    private Boolean isFree;
+
+    private Long sectionId;
+
+    /**
+     * True if user already completed this lesson.
+     * Currently defaulted as false from LessonService.
+     */
+    private boolean completed;
+}package com.springverse.springverse_backend.lesson.dto;
+
+import lombok.Data;
+
+@Data
+public class LessonRequest {
+    private String title;
+    private String type;
+    private String markdownContent;
+    private String exampleCode;
+    private String codeLanguage;
+    private Integer xpReward;
+    private Integer orderNo;
+    private Boolean isFree;
+}package com.springverse.springverse_backend.lesson.controller;
+
+import com.springverse.springverse_backend.lesson.dto.LessonRequest;
+import com.springverse.springverse_backend.lesson.dto.LessonResponse;
+import com.springverse.springverse_backend.lesson.service.LessonService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/sections/{sectionId}/lessons")
+public class LessonController {
+
+    private final LessonService lessonService;
+
+    @PostMapping
+    public LessonResponse createLesson(
+            @PathVariable Long sectionId,
+            @RequestBody LessonRequest request
+    ) {
+        return lessonService.createLesson(sectionId, request);
+    }
+
+    @GetMapping
+    public List<LessonResponse> getLessons(@PathVariable Long sectionId) {
+        return lessonService.getLessons(sectionId);
+    }
+
+    @GetMapping("/{lessonId}")
+    public LessonResponse getLessonById(
+            @PathVariable Long sectionId,
+            @PathVariable Long lessonId
+    ) {
+        return lessonService.getLessonById(lessonId);
+    }
+
+    @PatchMapping("/{lessonId}")
+    public LessonResponse updateLesson(
+            @PathVariable Long sectionId,
+            @PathVariable Long lessonId,
+            @RequestBody LessonRequest request
+    ) {
+        return lessonService.updateLesson(lessonId, request);
+    }
+
+    @DeleteMapping("/{lessonId}")
+    public void deleteLesson(
+            @PathVariable Long sectionId,
+            @PathVariable Long lessonId
+    ) {
+        lessonService.deleteLesson(lessonId);
+    }
+}package com.springverse.springverse_backend.lesson.service;
+
+import com.springverse.springverse_backend.lesson.dto.LessonRequest;
+import com.springverse.springverse_backend.lesson.dto.LessonResponse;
+import com.springverse.springverse_backend.lesson.entity.Lesson;
+import com.springverse.springverse_backend.lesson.repository.LessonRepository;
+import com.springverse.springverse_backend.section.entity.Section;
+import com.springverse.springverse_backend.section.repository.SectionRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class LessonService {
+
+    private final LessonRepository lessonRepository;
+    private final SectionRepository sectionRepository;
+
+    public LessonResponse createLesson(Long sectionId, LessonRequest request) {
+        Section section = sectionRepository.findById(sectionId)
+                .orElseThrow(() -> new RuntimeException("Section not found: " + sectionId));
+
+        Lesson lesson = Lesson.builder()
+                .title(request.getTitle())
+                .type(request.getType() != null ? request.getType() : "THEORY")
+                .markdownContent(request.getMarkdownContent())
+                .exampleCode(request.getExampleCode())
+                .codeLanguage(request.getCodeLanguage() != null ? request.getCodeLanguage() : "java")
+                .xpReward(request.getXpReward() != null ? request.getXpReward() : 50)
+                .orderNo(request.getOrderNo())
+                .isFree(request.getIsFree() != null && request.getIsFree())
+                .section(section)
+                .build();
+
+        return mapToResponse(lessonRepository.save(lesson));
+    }
+
+    public List<LessonResponse> getLessons(Long sectionId) {
+        return lessonRepository.findBySectionIdOrderByOrderNo(sectionId)
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+    public LessonResponse getLessonById(Long lessonId) {
+        Lesson lesson = lessonRepository.findById(lessonId)
+                .orElseThrow(() -> new RuntimeException("Lesson not found: " + lessonId));
+        return mapToResponse(lesson);
+    }
+
+    public LessonResponse updateLesson(Long lessonId, LessonRequest request) {
+        Lesson lesson = lessonRepository.findById(lessonId)
+                .orElseThrow(() -> new RuntimeException("Lesson not found: " + lessonId));
+
+        if (request.getTitle() != null) lesson.setTitle(request.getTitle());
+        if (request.getType() != null) lesson.setType(request.getType());
+        if (request.getMarkdownContent() != null) lesson.setMarkdownContent(request.getMarkdownContent());
+        if (request.getExampleCode() != null) lesson.setExampleCode(request.getExampleCode());
+        if (request.getCodeLanguage() != null) lesson.setCodeLanguage(request.getCodeLanguage());
+        if (request.getXpReward() != null) lesson.setXpReward(request.getXpReward());
+        if (request.getOrderNo() != null) lesson.setOrderNo(request.getOrderNo());
+        if (request.getIsFree() != null) lesson.setIsFree(request.getIsFree());
+
+        return mapToResponse(lessonRepository.save(lesson));
+    }
+
+    public void deleteLesson(Long lessonId) {
+        if (!lessonRepository.existsById(lessonId)) {
+            throw new RuntimeException("Lesson not found: " + lessonId);
+        }
+        lessonRepository.deleteById(lessonId);
+    }
+
+    public LessonResponse mapToResponse(Lesson lesson) {
+        return LessonResponse.builder()
+                .id(lesson.getId())
+                .title(lesson.getTitle())
+                .type(lesson.getType())
+                .markdownContent(lesson.getMarkdownContent())
+                .exampleCode(lesson.getExampleCode())
+                .codeLanguage(lesson.getCodeLanguage())
+                .xpReward(lesson.getXpReward())
+                .orderNo(lesson.getOrderNo())
+                .isFree(lesson.getIsFree())
+                .sectionId(lesson.getSection().getId())
+                .completed(false) // enriched by progress service when needed
+                .build();
+    }
+}package com.springverse.springverse_backend.section.repository;
+
+import com.springverse.springverse_backend.section.entity.Section;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface SectionRepository extends JpaRepository<Section, Long> {
+    List<Section> findByCourseIdOrderByOrderNo(Long courseId);
+    void deleteByCourseId(Long courseId);
+}package com.springverse.springverse_backend.section.entity;
+
+import com.springverse.springverse_backend.course.entity.Course;
+import com.springverse.springverse_backend.lesson.entity.Lesson;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "sections")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Section {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String title;
+
+    @Column(length = 1000)
+    private String description;
+
+    private Integer orderNo;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "course_id")
+    private Course course;
+
+    @Builder.Default
+    @OneToMany(
+            mappedBy = "section",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    private List<Lesson> lessons = new ArrayList<>();
+}package com.springverse.springverse_backend.section.dto;
+
+import lombok.Data;
+
+@Data
+public class SectionRequest {
+    private String title;
+    private String description;
+    private Integer orderNo;
+}package com.springverse.springverse_backend.section.dto;
+
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+@Builder
+public class SectionResponse {
+    private Long id;
+    private String title;
+    private String description;
+    private Integer orderNo;
+    private Integer lessonCount;
+}package com.springverse.springverse_backend.section.controller;
+
+import com.springverse.springverse_backend.section.dto.SectionRequest;
+import com.springverse.springverse_backend.section.dto.SectionResponse;
+import com.springverse.springverse_backend.section.service.SectionService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/courses/{courseId}/sections")
+public class SectionController {
+
+    private final SectionService sectionService;
+
+    @PostMapping
+    public SectionResponse createSection(
+            @PathVariable Long courseId,
+            @RequestBody SectionRequest request
+    ) {
+        return sectionService.createSection(courseId, request);
+    }
+
+    @GetMapping
+    public List<SectionResponse> getSections(@PathVariable Long courseId) {
+        return sectionService.getSectionsByCourse(courseId);
+    }
+
+    @PatchMapping("/{sectionId}")
+    public SectionResponse updateSection(
+            @PathVariable Long courseId,
+            @PathVariable Long sectionId,
+            @RequestBody SectionRequest request
+    ) {
+        return sectionService.updateSection(sectionId, request);
+    }
+
+    @DeleteMapping("/{sectionId}")
+    public void deleteSection(
+            @PathVariable Long courseId,
+            @PathVariable Long sectionId
+    ) {
+        sectionService.deleteSection(sectionId);
+    }
+}package com.springverse.springverse_backend.section.service;
+
+import com.springverse.springverse_backend.course.entity.Course;
+import com.springverse.springverse_backend.course.repository.CourseRepository;
+import com.springverse.springverse_backend.section.dto.SectionRequest;
+import com.springverse.springverse_backend.section.dto.SectionResponse;
+import com.springverse.springverse_backend.section.entity.Section;
+import com.springverse.springverse_backend.section.repository.SectionRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class SectionService {
+
+    private final SectionRepository sectionRepository;
+    private final CourseRepository courseRepository;
+
+    public SectionResponse createSection(Long courseId, SectionRequest request) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new RuntimeException("Course not found: " + courseId));
+
+        Section section = Section.builder()
+                .title(request.getTitle())
+                .description(request.getDescription())
+                .orderNo(request.getOrderNo())
+                .course(course)
+                .build();
+
+        return mapToResponse(sectionRepository.save(section));
+    }
+
+    public List<SectionResponse> getSectionsByCourse(Long courseId) {
+        return sectionRepository.findByCourseIdOrderByOrderNo(courseId)
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+    public SectionResponse updateSection(Long sectionId, SectionRequest request) {
+        Section section = sectionRepository.findById(sectionId)
+                .orElseThrow(() -> new RuntimeException("Section not found: " + sectionId));
+
+        if (request.getTitle() != null) section.setTitle(request.getTitle());
+        if (request.getDescription() != null) section.setDescription(request.getDescription());
+        if (request.getOrderNo() != null) section.setOrderNo(request.getOrderNo());
+
+        return mapToResponse(sectionRepository.save(section));
+    }
+
+    public void deleteSection(Long sectionId) {
+        if (!sectionRepository.existsById(sectionId)) {
+            throw new RuntimeException("Section not found: " + sectionId);
+        }
+        sectionRepository.deleteById(sectionId);
+    }
+
+    public SectionResponse mapToResponse(Section section) {
+        return SectionResponse.builder()
+                .id(section.getId())
+                .title(section.getTitle())
+                .description(section.getDescription())
+                .orderNo(section.getOrderNo())
+                .lessonCount(section.getLessons().size())
+                .build();
+    }
+}package com.springverse.springverse_backend.progress.repository;
+
+import com.springverse.springverse_backend.progress.entity.UserLessonProgress;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+public interface UserLessonProgressRepository
+        extends JpaRepository<UserLessonProgress, Long> {
+
+    boolean existsByUserIdAndLessonId(Long userId, Long lessonId);
+
+    Optional<UserLessonProgress> findByUserIdAndLessonId(Long userId, Long lessonId);
+
+    List<UserLessonProgress> findByUserId(Long userId);
+
+    @Query("SELECT p.lesson.id FROM UserLessonProgress p WHERE p.user.id = :userId")
+    Set<Long> findCompletedLessonIdsByUserId(Long userId);
+
+    @Query("""
+        SELECT COUNT(p) FROM UserLessonProgress p
+        WHERE p.user.id = :userId
+        AND p.lesson.section.course.id = :courseId
+    """)
+    long countCompletedLessonsInCourse(Long userId, Long courseId);
+}package com.springverse.springverse_backend.progress.entity;
+
+import com.springverse.springverse_backend.lesson.entity.Lesson;
+import com.springverse.springverse_backend.user.entity.User;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Table(
+        name = "user_lesson_progress",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "lesson_id"})
+)
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class UserLessonProgress {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "lesson_id")
+    private Lesson lesson;
+
+    @Builder.Default
+    private LocalDateTime completedAt = LocalDateTime.now();
+
+    private int xpEarned;
+}package com.springverse.springverse_backend.progress.dto;
+
+import lombok.Builder;
+import lombok.Data;
+
+import java.util.Set;
+
+@Data
+@Builder
+public class CourseProgressResponse {
+    private Long courseId;
+    private Long userId;
+    private int totalLessons;
+    private long completedLessons;
+    private int progressPercent;
+    private Set<Long> completedLessonIds;
+}package com.springverse.springverse_backend.progress.controller;
+
+import com.springverse.springverse_backend.progress.dto.CourseProgressResponse;
+import com.springverse.springverse_backend.progress.service.ProgressService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Set;
+
+@RestController
+@RequestMapping("/api/progress")
+@RequiredArgsConstructor
+public class ProgressController {
+
+    private final ProgressService progressService;
+
+    /**
+     * Mark a lesson as completed for a user. Idempotent.
+     * POST /api/progress/users/{userId}/lessons/{lessonId}/complete
+     */
+    @PostMapping("/users/{userId}/lessons/{lessonId}/complete")
+    public void completeLesson(
+            @PathVariable Long userId,
+            @PathVariable Long lessonId
+    ) {
+        progressService.completeLesson(userId, lessonId);
+    }
+
+    /**
+     * Get course-level progress for a user.
+     * GET /api/progress/users/{userId}/courses/{courseId}
+     */
+    @GetMapping("/users/{userId}/courses/{courseId}")
+    public CourseProgressResponse getCourseProgress(
+            @PathVariable Long userId,
+            @PathVariable Long courseId
+    ) {
+        return progressService.getCourseProgress(userId, courseId);
+    }
+
+    /**
+     * Get all completed lesson IDs for a user (handy for sidebar state).
+     * GET /api/progress/users/{userId}/completed-lessons
+     */
+    @GetMapping("/users/{userId}/completed-lessons")
+    public Set<Long> getCompletedLessons(@PathVariable Long userId) {
+        return progressService.getCompletedLessonIds(userId);
+    }
+}// ============================================================
+// REPLACE: src/main/java/com/springverse/springverse_backend/progress/service/ProgressService.java
+// ============================================================
+package com.springverse.springverse_backend.progress.service;
+
+import com.springverse.springverse_backend.achievement.service.AchievementService;
+import com.springverse.springverse_backend.course.entity.Course;
+import com.springverse.springverse_backend.course.repository.CourseRepository;
+import com.springverse.springverse_backend.lesson.entity.Lesson;
+import com.springverse.springverse_backend.lesson.repository.LessonRepository;
+import com.springverse.springverse_backend.progress.dto.CourseProgressResponse;
+import com.springverse.springverse_backend.progress.entity.UserLessonProgress;
+import com.springverse.springverse_backend.progress.repository.UserLessonProgressRepository;
+import com.springverse.springverse_backend.quest.service.DailyQuestService;
+import com.springverse.springverse_backend.user.entity.User;
+import com.springverse.springverse_backend.user.entity.XpLevelConfig;
+import com.springverse.springverse_backend.user.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Set;
+
+@Service
+@RequiredArgsConstructor
+public class ProgressService {
+
+    private final UserLessonProgressRepository progressRepository;
+    private final LessonRepository lessonRepository;
+    private final UserRepository userRepository;
+    private final CourseRepository courseRepository;
+    private final DailyQuestService dailyQuestService;       // NEW
+    private final AchievementService achievementService;     // NEW
+
+    @Transactional
+    public UserLessonProgress completeLesson(Long userId, Long lessonId) {
+        if (progressRepository.existsByUserIdAndLessonId(userId, lessonId)) {
+            return progressRepository.findByUserIdAndLessonId(userId, lessonId).get();
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found: " + userId));
+        Lesson lesson = lessonRepository.findById(lessonId)
+                .orElseThrow(() -> new RuntimeException("Lesson not found: " + lessonId));
+
+        int xp = lesson.getXpReward() != null ? lesson.getXpReward() : 50;
+        int newXp = user.getTotalXp() + xp;
+        user.setTotalXp(newXp);
+        user.setCurrentLevel(XpLevelConfig.getLevelForXp(newXp));
+        userRepository.save(user);
+
+        UserLessonProgress saved = progressRepository.save(
+                UserLessonProgress.builder()
+                        .user(user)
+                        .lesson(lesson)
+                        .xpEarned(xp)
+                        .build()
+        );
+
+        // Hook: update daily quest log
+        dailyQuestService.onLessonCompleted(userId);
+
+        // Hook: check achievements
+        achievementService.checkAndUnlock(userId);
+
+        return saved;
+    }
+
+    public CourseProgressResponse getCourseProgress(Long userId, Long courseId) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new RuntimeException("Course not found: " + courseId));
+
+        int totalLessons = course.getSections()
+                .stream()
+                .mapToInt(s -> s.getLessons().size())
+                .sum();
+
+        long completed = progressRepository.countCompletedLessonsInCourse(userId, courseId);
+        Set<Long> completedIds = progressRepository.findCompletedLessonIdsByUserId(userId);
+
+        int percent = totalLessons == 0 ? 0
+                : (int) Math.round((completed * 100.0) / totalLessons);
+
+        return CourseProgressResponse.builder()
+                .courseId(courseId)
+                .userId(userId)
+                .totalLessons(totalLessons)
+                .completedLessons(completed)
+                .progressPercent(percent)
+                .completedLessonIds(completedIds)
+                .build();
+    }
+
+    public Set<Long> getCompletedLessonIds(Long userId) {
+        return progressRepository.findCompletedLessonIdsByUserId(userId);
+    }
+}package com.springverse.springverse_backend.ai.dto;
+
+import lombok.Data;
+
+@Data
+public class AiChatRequest {
+    private String message;
+}package com.springverse.springverse_backend.ai.controller;
+
+import com.springverse.springverse_backend.ai.dto.AiChatRequest;
+import lombok.RequiredArgsConstructor;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/ai")
+@RequiredArgsConstructor
+public class AiController {
+
+    private final ChatClient.Builder builder;
+
+    private ChatClient chatClient() {
+        return builder.build();
+    }
+
+    @GetMapping
+    public String chatGet(@RequestParam String message) {
+        return ask(message);
+    }
+
+    @PostMapping("/chat")
+    public String chatPost(@RequestBody AiChatRequest request) {
+        return ask(request.getMessage());
+    }
+
+    private String ask(String message) {
+        if (message == null || message.trim().isEmpty()) {
+            return "Please ask a valid question.";
+        }
+
+        return chatClient()
+                .prompt()
+                .system("""
+                        You are SpringVerse AI Tutor.
+                        Help users learn Java, Spring Boot, REST APIs, JPA, Spring AI and Agentic AI.
+                        Explain clearly, practically, and with small examples when useful.
+                        """)
+                .user(message)
+                .call()
+                .content();
+    }
+}package com.springverse.springverse_backend.quiz.repository;
+
+import com.springverse.springverse_backend.quiz.entity.Quiz;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface QuizRepository extends JpaRepository<Quiz, Long> {
+    List<Quiz> findByLessonId(Long lessonId);
+}package com.springverse.springverse_backend.quiz.repository;
+
+import com.springverse.springverse_backend.quiz.entity.QuizOption;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface QuizOptionRepository extends JpaRepository<QuizOption, Long> {
+}package com.springverse.springverse_backend.quiz.entity;
+
+import com.springverse.springverse_backend.lesson.entity.Lesson;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "quizzes")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Quiz {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String question;
+
+    /** XP for getting this question right */
+    @Builder.Default
+    private Integer xpReward = 25;
+
+    @Builder.Default
+    @OneToMany(
+            mappedBy = "quiz",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    private List<QuizOption> options = new ArrayList<>();
+
+    /** Back-link to the lesson this quiz belongs to */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "lesson_id")
+    private Lesson lesson;
+}package com.springverse.springverse_backend.quiz.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+@Entity
+@Table(name = "quiz_options")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class QuizOption {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String text;
+
+    private boolean correct;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "quiz_id")
+    private Quiz quiz;
+}package com.springverse.springverse_backend.quiz.dto;
+
+import lombok.Builder;
+import lombok.Data;
+
+import java.util.List;
+
+@Data
+@Builder
+public class QuizResponse {
+    private Long id;
+    private String question;
+    private Integer xpReward;
+    private List<OptionResponse> options;
+
+    @Data
+    @Builder
+    public static class OptionResponse {
+        private Long id;
+        private String text;
+        /**
+         * Only included in answer-check responses, not when serving questions.
+         * The service deliberately hides this field during normal lesson fetch.
+         */
+        private Boolean correct;
+    }
+}package com.springverse.springverse_backend.quiz.dto;
+
+import lombok.Data;
+
+import java.util.List;
+
+@Data
+public class QuizRequest {
+    private String question;
+    private Integer xpReward;
+    private List<OptionRequest> options;
+
+    @Data
+    public static class OptionRequest {
+        private String text;
+        private boolean correct;
+    }
+}package com.springverse.springverse_backend.quiz.dto;
+
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+public class QuizAnswerRequest {
+    private Long quizId;
+    private Long selectedOptionId;
+    private Long userId;
+}package com.springverse.springverse_backend.quiz.dto;
+
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+@Builder
+public class QuizAnswerResult {
+    private boolean correct;
+    private Long correctOptionId;
+    private String explanation;
+    private int xpEarned;
+    private int newTotalXp;
+}package com.springverse.springverse_backend.quiz.controller;
+
+import com.springverse.springverse_backend.quiz.dto.*;
+import com.springverse.springverse_backend.quiz.service.QuizService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/lessons/{lessonId}/quizzes")
+public class QuizController {
+
+    private final QuizService quizService;
+
+    @PostMapping
+    public QuizResponse createQuiz(
+            @PathVariable Long lessonId,
+            @RequestBody QuizRequest request
+    ) {
+        return quizService.createQuiz(lessonId, request);
+    }
+
+    @GetMapping
+    public List<QuizResponse> getQuizzes(@PathVariable Long lessonId) {
+        return quizService.getQuizzesByLesson(lessonId);
+    }
+
+    @PostMapping("/answer")
+    public QuizAnswerResult checkAnswer(
+            @PathVariable Long lessonId,
+            @RequestBody QuizAnswerRequest request
+    ) {
+        return quizService.checkAnswer(request);
+    }
+}package com.springverse.springverse_backend.quiz.service;
+
+import com.springverse.springverse_backend.lesson.entity.Lesson;
+import com.springverse.springverse_backend.lesson.repository.LessonRepository;
+import com.springverse.springverse_backend.quiz.dto.*;
+import com.springverse.springverse_backend.quiz.entity.Quiz;
+import com.springverse.springverse_backend.quiz.entity.QuizOption;
+import com.springverse.springverse_backend.quiz.repository.QuizOptionRepository;
+import com.springverse.springverse_backend.quiz.repository.QuizRepository;
+import com.springverse.springverse_backend.user.entity.User;
+import com.springverse.springverse_backend.user.repository.UserRepository;
+import com.springverse.springverse_backend.user.entity.XpLevelConfig;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class QuizService {
+
+    private final QuizRepository quizRepository;
+    private final QuizOptionRepository quizOptionRepository;
+    private final LessonRepository lessonRepository;
+    private final UserRepository userRepository;
+
+    public QuizResponse createQuiz(Long lessonId, QuizRequest request) {
+        Lesson lesson = lessonRepository.findById(lessonId)
+                .orElseThrow(() -> new RuntimeException("Lesson not found: " + lessonId));
+
+        Quiz quiz = Quiz.builder()
+                .question(request.getQuestion())
+                .xpReward(request.getXpReward() != null ? request.getXpReward() : 25)
+                .lesson(lesson)
+                .build();
+
+        quiz = quizRepository.save(quiz);
+
+        if (request.getOptions() != null) {
+            for (QuizRequest.OptionRequest opt : request.getOptions()) {
+                QuizOption option = QuizOption.builder()
+                        .text(opt.getText())
+                        .correct(opt.isCorrect())
+                        .quiz(quiz)
+                        .build();
+                quiz.getOptions().add(quizOptionRepository.save(option));
+            }
+        }
+
+        return mapToResponse(quiz, true);
+    }
+
+    public List<QuizResponse> getQuizzesByLesson(Long lessonId) {
+        return quizRepository.findByLessonId(lessonId)
+                .stream()
+                // Do NOT expose correct answers to the client
+                .map(q -> mapToResponse(q, false))
+                .toList();
+    }
+
+    public QuizAnswerResult checkAnswer(QuizAnswerRequest request) {
+        Quiz quiz = quizRepository.findById(request.getQuizId())
+                .orElseThrow(() -> new RuntimeException("Quiz not found: " + request.getQuizId()));
+
+        QuizOption selected = quiz.getOptions().stream()
+                .filter(o -> o.getId().equals(request.getSelectedOptionId()))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Option not found"));
+
+        Long correctOptionId = quiz.getOptions().stream()
+                .filter(QuizOption::isCorrect)
+                .map(QuizOption::getId)
+                .findFirst()
+                .orElse(null);
+
+        boolean isCorrect = selected.isCorrect();
+        int xpEarned = 0;
+        int newTotalXp = 0;
+
+        if (isCorrect && request.getUserId() != null) {
+            User user = userRepository.findById(request.getUserId()).orElse(null);
+            if (user != null) {
+                xpEarned = quiz.getXpReward();
+                int updatedXp = user.getTotalXp() + xpEarned;
+                user.setTotalXp(updatedXp);
+                user.setCurrentLevel(XpLevelConfig.getLevelForXp(updatedXp));
+                userRepository.save(user);
+                newTotalXp = updatedXp;
+            }
+        }
+
+        return QuizAnswerResult.builder()
+                .correct(isCorrect)
+                .correctOptionId(correctOptionId)
+                .xpEarned(xpEarned)
+                .newTotalXp(newTotalXp)
+                .build();
+    }
+
+    private QuizResponse mapToResponse(Quiz quiz, boolean includeCorrect) {
+        List<QuizResponse.OptionResponse> opts = quiz.getOptions()
+                .stream()
+                .map(o -> QuizResponse.OptionResponse.builder()
+                        .id(o.getId())
+                        .text(o.getText())
+                        .correct(includeCorrect ? o.isCorrect() : null)
+                        .build())
+                .toList();
+
+        return QuizResponse.builder()
+                .id(quiz.getId())
+                .question(quiz.getQuestion())
+                .xpReward(quiz.getXpReward())
+                .options(opts)
+                .build();
+    }
+}package com.springverse.springverse_backend.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.filter.CorsFilter;
+
+import java.util.List;
+
+@Configuration
+public class CorsConfig {
+
+    @Bean
+    public CorsFilter corsFilter() {
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowCredentials(false);
+        config.setAllowedOriginPatterns(List.of("*"));
+        config.setAllowedHeaders(List.of("*"));
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        config.setExposedHeaders(List.of("Authorization", "Content-Type"));
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+
+        return new CorsFilter(source);
+    }
+}package com.springverse.springverse_backend.config;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.time.LocalDateTime;
+import java.util.Map;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<Map<String, Object>> handleRuntime(RuntimeException ex) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of(
+                        "error", ex.getMessage(),
+                        "timestamp", LocalDateTime.now().toString()
+                ));
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<Map<String, Object>> handleIllegalState(IllegalStateException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(Map.of(
+                        "error", ex.getMessage(),
+                        "timestamp", LocalDateTime.now().toString()
+                ));
+    }
+}package com.springverse.springverse_backend.config;
+
+import com.springverse.springverse_backend.course.entity.Course;
+import com.springverse.springverse_backend.course.repository.CourseRepository;
+import com.springverse.springverse_backend.lesson.entity.Lesson;
+import com.springverse.springverse_backend.lesson.repository.LessonRepository;
+import com.springverse.springverse_backend.quiz.entity.Quiz;
+import com.springverse.springverse_backend.quiz.entity.QuizOption;
+import com.springverse.springverse_backend.quiz.repository.QuizRepository;
+import com.springverse.springverse_backend.section.entity.Section;
+import com.springverse.springverse_backend.section.repository.SectionRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+
+@Component
+@RequiredArgsConstructor
+public class DataSeeder implements CommandLineRunner {
+
+    private final CourseRepository courseRepository;
+    private final SectionRepository sectionRepository;
+    private final LessonRepository lessonRepository;
+    private final QuizRepository quizRepository;
+
+    @Override
+    public void run(String... args) {
+        if (courseRepository.count() > 0) {
+            return;
+        }
+
+        Course javaCourse = createCourse(
+                "Java Fundamentals",
+                "Master Java basics, OOP, collections, exceptions, and clean coding fundamentals.",
+                "BEGINNER",
+                "JAVA",
+                1,
+                500,
+                1
+        );
+
+        Section javaIntro = createSection(
+                javaCourse,
+                "Java Basics",
+                "Start your Java programming journey.",
+                1
+        );
+
+        Lesson javaLesson1 = createLesson(
+                javaIntro,
+                "What is Java?",
+                "THEORY",
+                """
+                # What is Java?
+
+                Java is a high-level, object-oriented programming language used for backend systems, Android apps, enterprise applications, and cloud services.
+
+                ## Why Java?
+                - Platform independent
+                - Strong OOP support
+                - Huge ecosystem
+                - Widely used in enterprise backend development
+                """,
+                """
+                public class Main {
+                    public static void main(String[] args) {
+                        System.out.println("Hello Java");
+                    }
+                }
+                """,
+                "java",
+                50,
+                1,
+                true
+        );
+
+        createQuiz(
+                javaLesson1,
+                "Which method is the entry point of a Java application?",
+                25,
+                List.of(
+                        option("main", true),
+                        option("start", false),
+                        option("run", false),
+                        option("init", false)
+                )
+        );
+
+        Lesson javaLesson2 = createLesson(
+                javaIntro,
+                "Classes and Objects",
+                "THEORY",
+                """
+                # Classes and Objects
+
+                A class is a blueprint. An object is an instance of a class.
+
+                ## Example
+                If `Car` is a class, then `BMW` or `Tesla` can be objects.
+                """,
+                """
+                class Car {
+                    String brand;
+
+                    void drive() {
+                        System.out.println(brand + " is driving");
+                    }
+                }
+                """,
+                "java",
+                60,
+                2,
+                true
+        );
+
+        createQuiz(
+                javaLesson2,
+                "What is an object in Java?",
+                25,
+                List.of(
+                        option("An instance of a class", true),
+                        option("A package", false),
+                        option("A keyword", false),
+                        option("A database table", false)
+                )
+        );
+
+        Course springCoreCourse = createCourse(
+                "Spring Core Fundamentals",
+                "Learn dependency injection, beans, application context, and core Spring concepts.",
+                "INTERMEDIATE",
+                "SPRING_CORE",
+                2,
+                800,
+                2
+        );
+
+        Section springCoreSection = createSection(
+                springCoreCourse,
+                "Spring Core Introduction",
+                "Understand the foundation of Spring Framework.",
+                1
+        );
+
+        Lesson springLesson1 = createLesson(
+                springCoreSection,
+                "What is Spring Framework?",
+                "THEORY",
+                """
+                # Spring Framework
+
+                Spring is a powerful Java framework for building enterprise applications.
+
+                ## Core Ideas
+                - Dependency Injection
+                - Inversion of Control
+                - Beans
+                - ApplicationContext
+                """,
+                """
+                @Component
+                public class EmailService {
+                    public void send() {
+                        System.out.println("Email sent");
+                    }
+                }
+                """,
+                "java",
+                70,
+                1,
+                false
+        );
+
+        createQuiz(
+                springLesson1,
+                "Which Spring concept helps manage object dependencies?",
+                30,
+                List.of(
+                        option("Dependency Injection", true),
+                        option("Inheritance", false),
+                        option("Threading", false),
+                        option("Serialization", false)
+                )
+        );
+
+        Course springBootCourse = createCourse(
+                "Spring Boot Fundamentals",
+                "Build production-ready backend applications with Spring Boot.",
+                "INTERMEDIATE",
+                "SPRING_BOOT",
+                3,
+                1000,
+                3
+        );
+
+        Section bootSection = createSection(
+                springBootCourse,
+                "Spring Boot Essentials",
+                "Learn auto-configuration, starters, and embedded servers.",
+                1
+        );
+
+        Lesson bootLesson1 = createLesson(
+                bootSection,
+                "Why Spring Boot?",
+                "THEORY",
+                """
+                # Why Spring Boot?
+
+                Spring Boot simplifies Spring application development.
+
+                ## Benefits
+                - Auto configuration
+                - Embedded Tomcat
+                - Starter dependencies
+                - Production-ready actuator support
+                """,
+                """
+                @SpringBootApplication
+                public class DemoApplication {
+                    public static void main(String[] args) {
+                        SpringApplication.run(DemoApplication.class, args);
+                    }
+                }
+                """,
+                "java",
+                80,
+                1,
+                false
+        );
+
+        createQuiz(
+                bootLesson1,
+                "Which annotation starts a Spring Boot app?",
+                30,
+                List.of(
+                        option("@SpringBootApplication", true),
+                        option("@Service", false),
+                        option("@Entity", false),
+                        option("@Repository", false)
+                )
+        );
+
+        createCourse(
+                "REST APIs with Spring Boot",
+                "Design and build RESTful APIs using controllers, DTOs, validation, and exception handling.",
+                "INTERMEDIATE",
+                "REST_JPA",
+                4,
+                1200,
+                4
+        );
+
+        createCourse(
+                "Spring AI Fundamentals",
+                "Learn prompts, chat clients, embeddings, vector databases, and RAG with Spring AI.",
+                "ADVANCED",
+                "SPRING_AI",
+                5,
+                1800,
+                5
+        );
+
+        createCourse(
+                "Agentic AI with Spring",
+                "Build intelligent AI agents, tools, workflows, and autonomous systems.",
+                "ADVANCED",
+                "AGENTIC_AI",
+                6,
+                2500,
+                6
+        );
+    }
+
+    private Course createCourse(
+            String title,
+            String description,
+            String level,
+            String track,
+            int requiredLevel,
+            int xpReward,
+            int orderNo
+    ) {
+        Course course = Course.builder()
+                .title(title)
+                .description(description)
+                .thumbnail("")
+                .level(level)
+                .track(track)
+                .requiredLevel(requiredLevel)
+                .xpReward(xpReward)
+                .orderNo(orderNo)
+                .build();
+
+        return courseRepository.save(course);
+    }
+
+    private Section createSection(
+            Course course,
+            String title,
+            String description,
+            int orderNo
+    ) {
+        Section section = Section.builder()
+                .course(course)
+                .title(title)
+                .description(description)
+                .orderNo(orderNo)
+                .build();
+
+        return sectionRepository.save(section);
+    }
+
+    private Lesson createLesson(
+            Section section,
+            String title,
+            String type,
+            String markdownContent,
+            String exampleCode,
+            String codeLanguage,
+            int xpReward,
+            int orderNo,
+            boolean isFree
+    ) {
+        Lesson lesson = Lesson.builder()
+                .section(section)
+                .title(title)
+                .type(type)
+                .markdownContent(markdownContent)
+                .exampleCode(exampleCode)
+                .codeLanguage(codeLanguage)
+                .xpReward(xpReward)
+                .orderNo(orderNo)
+                .isFree(isFree)
+                .build();
+
+        return lessonRepository.save(lesson);
+    }
+
+    private void createQuiz(
+            Lesson lesson,
+            String question,
+            int xpReward,
+            List<OptionSeed> options
+    ) {
+        Quiz quiz = Quiz.builder()
+                .lesson(lesson)
+                .question(question)
+                .xpReward(xpReward)
+                .build();
+
+        for (OptionSeed seed : options) {
+            quiz.getOptions().add(
+                    QuizOption.builder()
+                            .quiz(quiz)
+                            .text(seed.text())
+                            .correct(seed.correct())
+                            .build()
+            );
+        }
+
+        quizRepository.save(quiz);
+    }
+
+    private OptionSeed option(String text, boolean correct) {
+        return new OptionSeed(text, correct);
+    }
+
+    private record OptionSeed(String text, boolean correct) {
+    }
+}package com.springverse.springverse_backend.quest.repository;
+
+import com.springverse.springverse_backend.quest.entity.DailyQuestLog;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.time.LocalDate;
+import java.util.Optional;
+
+public interface DailyQuestLogRepository extends JpaRepository<DailyQuestLog, Long> {
+    Optional<DailyQuestLog> findByUserIdAndQuestDate(Long userId, LocalDate date);
+}package com.springverse.springverse_backend.quest.entity;
+
+import com.springverse.springverse_backend.user.entity.User;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.LocalDate;
+
+/**
+ * Tracks per-user per-day quest activity.
+ * One row per user per day. Updated as events happen.
+ */
+@Entity
+@Table(
+        name = "daily_quest_logs",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "quest_date"})
+)
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class DailyQuestLog {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    @Column(nullable = false)
+    private LocalDate questDate;
+
+    /** Number of lessons completed today */
+    @Builder.Default
+    private int lessonsCompleted = 0;
+
+    /** Number of quizzes answered correctly today */
+    @Builder.Default
+    private int quizzesAced = 0;
+
+    /** Number of AI tutor questions asked today */
+    @Builder.Default
+    private int aiQuestionsAsked = 0;
+
+    /** Whether the speed challenge was completed today (lesson in < 5 min) */
+    @Builder.Default
+    private boolean speedChallengeCompleted = false;
+}package com.springverse.springverse_backend.quest.dto;
+
+import lombok.Builder;
+import lombok.Data;
+
+import java.util.List;
+
+@Data
+@Builder
+public class DailyQuestResponse {
+    private List<QuestItem> quests;
+    private int completedCount;
+    private int totalCount;
+    private String resetsAt; // "HH:mm" time string
+
+    @Data
+    @Builder
+    public static class QuestItem {
+        private String id;
+        private String icon;
+        private String title;
+        private String description;
+        private int progress;
+        private int target;
+        private int xpReward;
+        private boolean completed;
+    }
+}package com.springverse.springverse_backend.quest.controller;
+
+import com.springverse.springverse_backend.quest.dto.DailyQuestResponse;
+import com.springverse.springverse_backend.quest.service.DailyQuestService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/quests")
+@RequiredArgsConstructor
+public class DailyQuestController {
+
+    private final DailyQuestService dailyQuestService;
+
+    /**
+     * GET /api/quests/daily/{userId}
+     * Returns today's quest progress for the given user.
+     */
+    @GetMapping("/daily/{userId}")
+    public DailyQuestResponse getDailyQuests(@PathVariable Long userId) {
+        return dailyQuestService.getDailyQuests(userId);
+    }
+
+    /**
+     * POST /api/quests/daily/{userId}/ai-question
+     * Call this whenever the user sends a message to the AI tutor.
+     */
+    @PostMapping("/daily/{userId}/ai-question")
+    public void recordAiQuestion(@PathVariable Long userId) {
+        dailyQuestService.onAiQuestionAsked(userId);
+    }
+
+    /**
+     * POST /api/quests/daily/{userId}/speed-challenge
+     * Call this when a lesson is completed in under 5 minutes.
+     */
+    @PostMapping("/daily/{userId}/speed-challenge")
+    public void recordSpeedChallenge(@PathVariable Long userId) {
+        dailyQuestService.onSpeedChallengeCompleted(userId);
+    }
+}package com.springverse.springverse_backend.quest.service;
+
+import com.springverse.springverse_backend.quest.dto.DailyQuestResponse;
+import com.springverse.springverse_backend.quest.entity.DailyQuestLog;
+import com.springverse.springverse_backend.quest.repository.DailyQuestLogRepository;
+import com.springverse.springverse_backend.user.entity.User;
+import com.springverse.springverse_backend.user.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class DailyQuestService {
+
+    private final DailyQuestLogRepository questLogRepository;
+    private final UserRepository userRepository;
+
+    /** Get or create today's quest log, then return the quest status. */
+    public DailyQuestResponse getDailyQuests(Long userId) {
+        DailyQuestLog log = getOrCreateTodayLog(userId);
+        return buildResponse(log);
+    }
+
+    /** Called when a lesson is completed — increments lessonsCompleted. */
+    @Transactional
+    public void onLessonCompleted(Long userId) {
+        DailyQuestLog log = getOrCreateTodayLog(userId);
+        log.setLessonsCompleted(log.getLessonsCompleted() + 1);
+        questLogRepository.save(log);
+    }
+
+    /** Called when a quiz answer is correct — increments quizzesAced. */
+    @Transactional
+    public void onQuizAced(Long userId) {
+        DailyQuestLog log = getOrCreateTodayLog(userId);
+        log.setQuizzesAced(log.getQuizzesAced() + 1);
+        questLogRepository.save(log);
+    }
+
+    /** Called when user sends a message to AI tutor. */
+    @Transactional
+    public void onAiQuestionAsked(Long userId) {
+        DailyQuestLog log = getOrCreateTodayLog(userId);
+        log.setAiQuestionsAsked(log.getAiQuestionsAsked() + 1);
+        questLogRepository.save(log);
+    }
+
+    /** Called when a lesson is completed in under 5 minutes. */
+    @Transactional
+    public void onSpeedChallengeCompleted(Long userId) {
+        DailyQuestLog log = getOrCreateTodayLog(userId);
+        log.setSpeedChallengeCompleted(true);
+        questLogRepository.save(log);
+    }
+
+    private DailyQuestLog getOrCreateTodayLog(Long userId) {
+        LocalDate today = LocalDate.now();
+        return questLogRepository.findByUserIdAndQuestDate(userId, today)
+                .orElseGet(() -> {
+                    User user = userRepository.findById(userId)
+                            .orElseThrow(() -> new RuntimeException("User not found: " + userId));
+                    DailyQuestLog newLog = DailyQuestLog.builder()
+                            .user(user)
+                            .questDate(today)
+                            .build();
+                    return questLogRepository.save(newLog);
+                });
+    }
+
+    private DailyQuestResponse buildResponse(DailyQuestLog log) {
+        var lesson = DailyQuestResponse.QuestItem.builder()
+                .id("lesson")
+                .icon("📘")
+                .title("Complete 1 Lesson")
+                .description("Finish one lesson to keep your learning momentum.")
+                .progress(Math.min(log.getLessonsCompleted(), 1))
+                .target(1)
+                .xpReward(50)
+                .completed(log.getLessonsCompleted() >= 1)
+                .build();
+
+        var quiz = DailyQuestResponse.QuestItem.builder()
+                .id("quiz")
+                .icon("🧠")
+                .title("Ace 2 Quizzes")
+                .description("Answer two quiz questions correctly.")
+                .progress(Math.min(log.getQuizzesAced(), 2))
+                .target(2)
+                .xpReward(25)
+                .completed(log.getQuizzesAced() >= 2)
+                .build();
+
+        var ai = DailyQuestResponse.QuestItem.builder()
+                .id("ai")
+                .icon("🤖")
+                .title("Ask the AI Tutor")
+                .description("Ask VerseBot one question today.")
+                .progress(Math.min(log.getAiQuestionsAsked(), 1))
+                .target(1)
+                .xpReward(10)
+                .completed(log.getAiQuestionsAsked() >= 1)
+                .build();
+
+        var speed = DailyQuestResponse.QuestItem.builder()
+                .id("speed")
+                .icon("⚡")
+                .title("Speed Challenge")
+                .description("Complete a lesson in under 5 minutes.")
+                .progress(log.isSpeedChallengeCompleted() ? 1 : 0)
+                .target(1)
+                .xpReward(50)
+                .completed(log.isSpeedChallengeCompleted())
+                .build();
+
+        List<DailyQuestResponse.QuestItem> quests = List.of(lesson, quiz, ai, speed);
+        long completedCount = quests.stream().filter(DailyQuestResponse.QuestItem::isCompleted).count();
+
+        // Calculate time until midnight (quest reset time)
+        LocalTime now = LocalTime.now();
+        int hoursLeft = 23 - now.getHour();
+        int minsLeft = 59 - now.getMinute();
+        String resetsAt = hoursLeft + "h " + minsLeft + "m";
+
+        return DailyQuestResponse.builder()
+                .quests(quests)
+                .completedCount((int) completedCount)
+                .totalCount(quests.size())
+                .resetsAt(resetsAt)
+                .build();
+    }
+}package com.springverse.springverse_backend.course.repository;
+
+import com.springverse.springverse_backend.course.entity.Course;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface CourseRepository extends JpaRepository<Course, Long> {
+    List<Course> findAllByOrderByOrderNoAsc();
+    List<Course> findByTrackOrderByOrderNoAsc(String track);
+}package com.springverse.springverse_backend.course.entity;
+
+import com.springverse.springverse_backend.section.entity.Section;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "courses")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Course {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String title;
+
+    @Column(length = 3000)
+    private String description;
+
+    private String thumbnail;
+
+    /**
+     * Difficulty: BEGINNER | INTERMEDIATE | ADVANCED
+     */
+    private String level;
+
+    /**
+     * Track: JAVA | SPRING_CORE | SPRING_BOOT | REST_JPA | SPRING_AI | AGENTIC_AI
+     * Determines which platform-level (1–6) must be reached to unlock
+     */
+    private String track;
+
+    /**
+     * Minimum platform level required to access this course.
+     * Level 1 = always unlocked.
+     */
+    @Builder.Default
+    private Integer requiredLevel = 1;
+
+    /**
+     * XP awarded for completing this course
+     */
+    @Builder.Default
+    private Integer xpReward = 500;
+
+    /**
+     * Display order on the roadmap / course list
+     */
+    @Builder.Default
+    private Integer orderNo = 1;
+
+    @Builder.Default
+    @OneToMany(
+            mappedBy = "course",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    private List<Section> sections = new ArrayList<>();
+}package com.springverse.springverse_backend.course.dto;
+
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+@Builder
+public class CourseResponse {
+    private Long id;
+    private String title;
+    private String description;
+    private String thumbnail;
+    private String level;
+    private String track;
+    private Integer requiredLevel;
+    private Integer xpReward;
+    private Integer orderNo;
+    private Integer sectionCount;
+    private Integer lessonCount;
+
+    /** Set dynamically based on requesting user's level */
+    private boolean locked;
+}package com.springverse.springverse_backend.course.dto;
+
+import lombok.Data;
+
+@Data
+public class CourseRequest {
+    private String title;
+    private String description;
+    private String thumbnail;
+    private String level;
+    private String track;
+    private Integer requiredLevel;
+    private Integer xpReward;
+    private Integer orderNo;
+}package com.springverse.springverse_backend.course.dto;
+
+import lombok.Builder;
+import lombok.Data;
+
+import java.util.List;
+
+@Data
+@Builder
+public class RoadmapResponse {
+    private int userLevel;
+    private String userLevelTitle;
+    private int userXp;
+    private int xpToNextLevel;
+    private int progressPercent;
+    private List<RoadmapTrack> tracks;
+
+    @Data
+    @Builder
+    public static class RoadmapTrack {
+        private String track;
+        private String trackTitle;
+        private String trackIcon;
+        private int requiredLevel;
+        private boolean unlocked;
+        private List<CourseResponse> courses;
+    }
+}   package com.springverse.springverse_backend.course.controller;
+
+import com.springverse.springverse_backend.course.dto.RoadmapResponse;
+import com.springverse.springverse_backend.course.service.RoadmapService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/roadmap")
+@RequiredArgsConstructor
+public class RoadmapController {
+
+    private final RoadmapService roadmapService;
+
+    /**
+     * Returns the full gamified roadmap.
+     * Pass userId to personalize lock/unlock status and XP display.
+     * GET /api/roadmap?userId=1
+     */
+    @GetMapping
+    public RoadmapResponse getRoadmap(
+            @RequestParam(required = false) Long userId
+    ) {
+        return roadmapService.getRoadmap(userId);
+    }
+
+}package com.springverse.springverse_backend.course.controller;
+
+import com.springverse.springverse_backend.course.dto.CourseRequest;
+import com.springverse.springverse_backend.course.dto.CourseResponse;
+import com.springverse.springverse_backend.course.service.CourseService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/courses")
+@RequiredArgsConstructor
+public class CourseController {
+
+    private final CourseService courseService;
+
+    @PostMapping
+    public CourseResponse createCourse(@RequestBody CourseRequest request) {
+        return courseService.createCourse(request);
+    }
+
+    
+    @GetMapping
+    public List<CourseResponse> getAllCourses(
+            @RequestParam(defaultValue = "1") int userLevel
+    ) {
+        return courseService.getAllCourses(userLevel);
+    }
+
+    @GetMapping("/{id}")
+    public CourseResponse getCourseById(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "1") int userLevel
+    ) {
+        return courseService.getCourseById(id, userLevel);
+    }
+
+    @PatchMapping("/{id}")
+    public CourseResponse updateCourse(
+            @PathVariable Long id,
+            @RequestBody CourseRequest request
+    ) {
+        return courseService.updateCourse(id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    public void deleteCourse(@PathVariable Long id) {
+        courseService.deleteCourse(id);
+    }
+}package com.springverse.springverse_backend.course.service;
+
+import com.springverse.springverse_backend.course.dto.CourseRequest;
+import com.springverse.springverse_backend.course.dto.CourseResponse;
+import com.springverse.springverse_backend.course.entity.Course;
+import com.springverse.springverse_backend.course.repository.CourseRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class CourseService {
+
+    private final CourseRepository courseRepository;
+
+    public CourseResponse createCourse(CourseRequest request) {
+        Course course = Course.builder()
+                .title(request.getTitle())
+                .description(request.getDescription())
+                .thumbnail(request.getThumbnail())
+                .level(request.getLevel())
+                .track(request.getTrack())
+                .requiredLevel(
+                        request.getRequiredLevel() != null
+                                ? request.getRequiredLevel()
+                                : 1
+                )
+                .xpReward(
+                        request.getXpReward() != null
+                                ? request.getXpReward()
+                                : 500
+                )
+                .orderNo(
+                        request.getOrderNo() != null
+                                ? request.getOrderNo()
+                                : 1
+                )
+                .build();
+
+        return mapToResponse(courseRepository.save(course), 1);
+    }
+
+    /**
+     * Returns all courses with lock status set based on the user's current level.
+     * Pass userLevel = 1 for unauthenticated requests (only level-1 courses unlocked).
+     */
+    public List<CourseResponse> getAllCourses(int userLevel) {
+        return courseRepository.findAllByOrderByOrderNoAsc()
+                .stream()
+                .map(c -> mapToResponse(c, userLevel))
+                .toList();
+    }
+
+    public CourseResponse getCourseById(Long id, int userLevel) {
+        Course course = courseRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Course not found: " + id));
+        return mapToResponse(course, userLevel);
+    }
+
+    public CourseResponse updateCourse(Long id, CourseRequest request) {
+        Course course = courseRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Course not found: " + id));
+
+        if (request.getTitle() != null) course.setTitle(request.getTitle());
+        if (request.getDescription() != null) course.setDescription(request.getDescription());
+        if (request.getThumbnail() != null) course.setThumbnail(request.getThumbnail());
+        if (request.getLevel() != null) course.setLevel(request.getLevel());
+        if (request.getTrack() != null) course.setTrack(request.getTrack());
+        if (request.getRequiredLevel() != null) course.setRequiredLevel(request.getRequiredLevel());
+        if (request.getXpReward() != null) course.setXpReward(request.getXpReward());
+        if (request.getOrderNo() != null) course.setOrderNo(request.getOrderNo());
+
+        return mapToResponse(courseRepository.save(course), 1);
+    }
+
+    public void deleteCourse(Long id) {
+        if (!courseRepository.existsById(id)) {
+            throw new RuntimeException("Course not found: " + id);
+        }
+        courseRepository.deleteById(id);
+    }
+
+    public CourseResponse mapToResponse(Course course, int userLevel) {
+        int lessonCount = course.getSections()
+                .stream()
+                .mapToInt(s -> s.getLessons().size())
+                .sum();
+
+        return CourseResponse.builder()
+                .id(course.getId())
+                .title(course.getTitle())
+                .description(course.getDescription())
+                .thumbnail(course.getThumbnail())
+                .level(course.getLevel())
+                .track(course.getTrack())
+                .requiredLevel(course.getRequiredLevel())
+                .xpReward(course.getXpReward())
+                .orderNo(course.getOrderNo())
+                .sectionCount(course.getSections().size())
+                .lessonCount(lessonCount)
+                .locked(userLevel < course.getRequiredLevel())
+                .build();
+    }
+}package com.springverse.springverse_backend.course.service;
+
+import com.springverse.springverse_backend.course.dto.CourseResponse;
+import com.springverse.springverse_backend.course.dto.RoadmapResponse;
+import com.springverse.springverse_backend.course.entity.Course;
+import com.springverse.springverse_backend.course.repository.CourseRepository;
+import com.springverse.springverse_backend.user.entity.XpLevelConfig;
+import com.springverse.springverse_backend.user.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class RoadmapService {
+
+    private final CourseRepository courseRepository;
+    private final CourseService courseService;
+    private final UserRepository userRepository;
+
+    // Track metadata — order matters for display
+    private static final List<String[]> TRACK_META = List.of(
+            new String[]{"JAVA",        "Java Fundamentals",   "☕", "1"},
+            new String[]{"SPRING_CORE", "Spring Core",         "🌱", "2"},
+            new String[]{"SPRING_BOOT", "Spring Boot",         "🚀", "3"},
+            new String[]{"REST_JPA",    "REST & JPA",          "🗄️", "4"},
+            new String[]{"SPRING_AI",   "Spring AI",           "🤖", "5"},
+            new String[]{"AGENTIC_AI",  "Agentic AI",          "🧠", "6"}
+    );
+
+    public RoadmapResponse getRoadmap(Long userId) {
+        int userLevel = 1;
+        int userXp = 0;
+
+        if (userId != null) {
+            var userOpt = userRepository.findById(userId);
+            if (userOpt.isPresent()) {
+                userLevel = userOpt.get().getCurrentLevel();
+                userXp = userOpt.get().getTotalXp();
+            }
+        }
+
+        final int finalUserLevel = userLevel;
+        final int finalUserXp = userXp;
+
+        // Group courses by track
+        Map<String, List<Course>> coursesByTrack = courseRepository.findAllByOrderByOrderNoAsc()
+                .stream()
+                .collect(Collectors.groupingBy(
+                        c -> c.getTrack() != null ? c.getTrack() : "JAVA",
+                        LinkedHashMap::new,
+                        Collectors.toList()
+                ));
+
+        List<RoadmapResponse.RoadmapTrack> tracks = TRACK_META.stream()
+                .map(meta -> {
+                    String track = meta[0];
+                    int requiredLevel = Integer.parseInt(meta[3]);
+                    boolean unlocked = finalUserLevel >= requiredLevel;
+
+                    List<CourseResponse> courses = coursesByTrack
+                            .getOrDefault(track, Collections.emptyList())
+                            .stream()
+                            .map(c -> courseService.mapToResponse(c, finalUserLevel))
+                            .toList();
+
+                    return RoadmapResponse.RoadmapTrack.builder()
+                            .track(track)
+                            .trackTitle(meta[1])
+                            .trackIcon(meta[2])
+                            .requiredLevel(requiredLevel)
+                            .unlocked(unlocked)
+                            .courses(courses)
+                            .build();
+                })
+                .toList();
+
+        return RoadmapResponse.builder()
+                .userLevel(finalUserLevel)
+                .userLevelTitle(XpLevelConfig.getTitleForLevel(finalUserLevel))
+                .userXp(finalUserXp)
+                .xpToNextLevel(XpLevelConfig.getXpToNextLevel(finalUserXp, finalUserLevel))
+                .progressPercent(XpLevelConfig.getProgressPercent(finalUserXp, finalUserLevel))
+                .tracks(tracks)
+                .build();
+    }
+}package com.springverse.springverse_backend.user.repository;
+
+import com.springverse.springverse_backend.user.entity.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+
+public interface UserRepository extends JpaRepository<User, Long> {
+    Optional<User> findByUsername(String username);
+    boolean existsByUsername(String username);
+}package com.springverse.springverse_backend.user.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+@Entity
+@Table(name = "users")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class User {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(unique = true, nullable = false)
+    private String username;
+
+    private String displayName;
+
+    private String avatarUrl;
+
+    @Builder.Default
+    private Integer totalXp = 0;
+
+    @Builder.Default
+    private Integer streakDays = 0;
+
+    // Current level (1 = beginner, unlocks more content)
+    @Builder.Default
+    private Integer currentLevel = 1;
+}package com.springverse.springverse_backend.user.entity;
+
+
+public class XpLevelConfig {
+
+    public static final int[] XP_THRESHOLDS = {
+            0,      // Level 1 - Java Basics
+            500,    // Level 2 - Spring Core
+            1200,   // Level 3 - Spring Boot
+            2200,   // Level 4 - REST & JPA
+            3500,   // Level 5 - Spring AI
+            5500    // Level 6 - Agentic AI (max)
+    };
+
+    public static final String[] LEVEL_TITLES = {
+            "Java Apprentice",
+            "Spring Initiate",
+            "Boot Craftsman",
+            "REST Artisan",
+            "AI Pioneer",
+            "Agentic Master"
+    };
+
+    public static int getLevelForXp(int xp) {
+        int level = 1;
+        for (int i = 0; i < XP_THRESHOLDS.length; i++) {
+            if (xp >= XP_THRESHOLDS[i]) {
+                level = i + 1;
+            }
+        }
+        return Math.min(level, 6);
+    }
+
+    public static String getTitleForLevel(int level) {
+        int idx = Math.max(0, Math.min(level - 1, LEVEL_TITLES.length - 1));
+        return LEVEL_TITLES[idx];
+    }
+
+    public static int getXpToNextLevel(int xp, int level) {
+        if (level >= 6) return 0;
+        return XP_THRESHOLDS[level] - xp;
+    }
+
+    public static int getProgressPercent(int xp, int level) {
+        if (level >= 6) return 100;
+        int levelStart = XP_THRESHOLDS[level - 1];
+        int levelEnd = XP_THRESHOLDS[level];
+        int range = levelEnd - levelStart;
+        int earned = xp - levelStart;
+        return (int) Math.min(100, Math.max(0, (earned * 100.0) / range));
+    }
+}package com.springverse.springverse_backend.user.dto;
+
+import lombok.Data;
+
+@Data
+public class UserRequest {
+    private String username;
+    private String displayName;
+    private String avatarUrl;
+}package com.springverse.springverse_backend.user.dto;
+
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+@Builder
+public class UserResponse {
+    private Long id;
+    private String username;
+    private String displayName;
+    private String avatarUrl;
+    private Integer totalXp;
+    private Integer streakDays;
+    private Integer currentLevel;
+    private String currentLevelTitle;
+    private Integer xpToNextLevel;
+    private Integer progressPercent;
+}package com.springverse.springverse_backend.user.controller;
+
+import com.springverse.springverse_backend.user.dto.UserRequest;
+import com.springverse.springverse_backend.user.dto.UserResponse;
+import com.springverse.springverse_backend.user.service.UserService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/users")
+@RequiredArgsConstructor
+public class UserController {
+
+    private final UserService userService;
+
+    @PostMapping("/register")
+    public UserResponse registerOrGet(@RequestBody UserRequest request) {
+        return userService.registerOrGet(request);
+    }
+
+    @GetMapping("/{id}")
+    public UserResponse getUserById(@PathVariable Long id) {
+        return userService.getUserById(id);
+    }
+
+    @GetMapping("/by-username/{username}")
+    public UserResponse getUserByUsername(@PathVariable String username) {
+        return userService.getUserByUsername(username);
+    }
+
+    @PostMapping("/{id}/xp")
+    public UserResponse addXp(
+            @PathVariable Long id,
+            @RequestParam int amount
+    ) {
+        return userService.addXp(id, amount);
+    }
+
+    @PostMapping("/{id}/streak")
+    public UserResponse incrementStreak(@PathVariable Long id) {
+        return userService.incrementStreak(id);
+    }
+
+    @PutMapping("/{id}")
+    public UserResponse updateUser(
+            @PathVariable Long id,
+            @RequestBody UserRequest request
+    ) {
+        return userService.updateUser(id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    public void deleteUser(@PathVariable Long id) {
+        userService.deleteUser(id);
+    }
+}package com.springverse.springverse_backend.user.service;
+
+import com.springverse.springverse_backend.user.dto.UserRequest;
+import com.springverse.springverse_backend.user.dto.UserResponse;
+import com.springverse.springverse_backend.user.entity.User;
+import com.springverse.springverse_backend.user.entity.XpLevelConfig;
+import com.springverse.springverse_backend.user.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class UserService {
+
+    private final UserRepository userRepository;
+
+    public UserResponse registerOrGet(UserRequest request) {
+        if (request.getUsername() == null || request.getUsername().trim().isEmpty()) {
+            throw new IllegalStateException("Username is required");
+        }
+
+        String username = request.getUsername().trim();
+
+        return userRepository.findByUsername(username)
+                .map(this::mapToResponse)
+                .orElseGet(() -> {
+                    User user = User.builder()
+                            .username(username)
+                            .displayName(
+                                    request.getDisplayName() != null && !request.getDisplayName().isBlank()
+                                            ? request.getDisplayName()
+                                            : username
+                            )
+                            .avatarUrl(request.getAvatarUrl())
+                            .totalXp(0)
+                            .streakDays(0)
+                            .currentLevel(1)
+                            .build();
+
+                    return mapToResponse(userRepository.save(user));
+                });
+    }
+
+    public UserResponse getUserById(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found: " + id));
+
+        return mapToResponse(user);
+    }
+
+    public UserResponse getUserByUsername(String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found: " + username));
+
+        return mapToResponse(user);
+    }
+
+    public UserResponse addXp(Long userId, int xpAmount) {
+        if (xpAmount <= 0) {
+            throw new IllegalStateException("XP amount must be greater than 0");
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found: " + userId));
+
+        int newXp = user.getTotalXp() + xpAmount;
+
+        user.setTotalXp(newXp);
+        user.setCurrentLevel(XpLevelConfig.getLevelForXp(newXp));
+
+        return mapToResponse(userRepository.save(user));
+    }
+
+    public UserResponse incrementStreak(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found: " + userId));
+
+        user.setStreakDays(user.getStreakDays() + 1);
+
+        return mapToResponse(userRepository.save(user));
+    }
+
+    public UserResponse updateUser(Long id, UserRequest request) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found: " + id));
+
+        if (request.getDisplayName() != null) {
+            user.setDisplayName(request.getDisplayName());
+        }
+
+        if (request.getAvatarUrl() != null) {
+            user.setAvatarUrl(request.getAvatarUrl());
+        }
+
+        return mapToResponse(userRepository.save(user));
+    }
+
+    public void deleteUser(Long id) {
+        if (!userRepository.existsById(id)) {
+            throw new RuntimeException("User not found: " + id);
+        }
+
+        userRepository.deleteById(id);
+    }
+
+    public UserResponse mapToResponse(User user) {
+        int xp = user.getTotalXp() != null ? user.getTotalXp() : 0;
+        int level = user.getCurrentLevel() != null
+                ? user.getCurrentLevel()
+                : XpLevelConfig.getLevelForXp(xp);
+
+        return UserResponse.builder()
+                .id(user.getId())
+                .username(user.getUsername())
+                .displayName(user.getDisplayName())
+                .avatarUrl(user.getAvatarUrl())
+                .totalXp(xp)
+                .streakDays(user.getStreakDays() != null ? user.getStreakDays() : 0)
+                .currentLevel(level)
+                .currentLevelTitle(XpLevelConfig.getTitleForLevel(level))
+                .xpToNextLevel(XpLevelConfig.getXpToNextLevel(xp, level))
+                .progressPercent(XpLevelConfig.getProgressPercent(xp, level))
+                .build();
+    }
+}package com.springverse.springverse_backend;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class SpringverseBackendApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(SpringverseBackendApplication.class, args);
+	}
+}
